@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>DomDeck - 所见即得 像素精修（封面页）</title>
+<link rel="stylesheet" href="library_base.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    font-family: 'OPPOSans', 'SourceHanSansCN', 'Microsoft YaHei', sans-serif;
+    background: #DCEBFC;
+  }
+  .slide {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 960px 620px at 26% 34%, rgba(255, 255, 255, 0.86) 0%, rgba(235, 245, 255, 0.42) 58%, transparent 100%),
+      linear-gradient(116deg, #ECF5FE 0%, #D6E8FA 44%, #B7D5F5 76%, #94BFEF 100%);
+  }
+
+  /* 1:1 同构右侧高清 3D 科技视觉主体（放大 1.18x 微出画，增强对比与存在感） */
+  .cover-visual-bg {
+    position: absolute;
+    right: -84px;
+    top: -54px;
+    width: 2120px;
+    height: 1192px;
+    object-fit: cover;
+    object-position: right center;
+    filter: contrast(1.08) saturate(1.08);
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+  }
+
+  /* 右侧柔和冰蓝氛围光，衬托 3D 晶体玻璃边缘层次 */
+  .right-ambient-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle 660px at 74% 46%, rgba(26, 118, 236, 0.14) 0%, rgba(26, 118, 236, 0.04) 48%, rgba(26, 118, 236, 0) 72%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* 底部柔和浅白光雾，自然衔接底浪与视觉主体 */
+  .lower-mist {
+    position: absolute;
+    left: -60px;
+    right: -60px;
+    bottom: 22px;
+    height: 164px;
+    background:
+      radial-gradient(ellipse 420px 100px at 18% 76%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 76%),
+      radial-gradient(ellipse 520px 118px at 52% 84%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0) 76%),
+      radial-gradient(ellipse 540px 122px at 84% 72%, rgba(255,255,255,0.90) 0%, rgba(255,255,255,0) 76%);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* 左上角品牌眉标（克制精工，右上角按 D-15 保持通透留白） */
+  .brand-header {
+    position: absolute;
+    left: 76px;
+    top: 66px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 10;
+  }
+  .brand-mark {
+    width: 12px;
+    height: 12px;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, #248CF8 0%, #0A52BD 100%);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-family: 'OPPOSans', 'SourceHanSansCN', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #12294A;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+  }
+  .brand-title .brand-en {
+    font-family: 'Bebas', 'OPPOSans', sans-serif;
+    font-size: 38px;
+    letter-spacing: 2.5px;
+    color: #0B55C4;
+    margin-right: 10px;
+  }
+
+  /* 巨幅双色毛笔书法主标（锐利纯白外描边 + 收紧错落 + 放大体量对标母本） */
+  .hero-calligraphy-wrap {
+    position: absolute;
+    left: 56px;
+    top: 126px;
+    width: 972px;
+    height: 550px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .hero-calligraphy-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: left center;
+    filter: drop-shadow(0 12px 20px rgba(13, 62, 142, 0.22));
+  }
+
+  /* 副标题承载带（1:1 复刻母本：圆形高光徽章 + 由实转透丝滑渐变胶囊） */
+  .subtitle-bar {
+    position: absolute;
+    left: 76px;
+    top: 696px;
+    display: flex;
+    align-items: center;
+    z-index: 12;
+  }
+  .sub-badge {
+    position: relative;
+    z-index: 2;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #2082F0 0%, #0A4BB0 100%);
+    border: 4px solid rgba(244, 250, 255, 0.96);
+    box-shadow: 0 8px 20px rgba(13, 72, 166, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sub-pill {
+    margin-left: -34px;
+    padding: 0 46px 0 54px;
+    height: 68px;
+    border-radius: 34px;
+    background: linear-gradient(90deg, #0B52BE 0%, #1B7AE8 68%, rgba(36, 134, 246, 0.84) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.82);
+    box-shadow: 0 10px 24px rgba(13, 72, 166, 0.22);
+    display: flex;
+    align-items: center;
+  }
+  .sub-pill-text {
+    font-family: 'OPPOSans', 'SourceHanSansCN', sans-serif;
+    font-weight: 700;
+    font-size: 36px;
+    color: #FFFFFF;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  /* 底部双条精工元信息（紧致饱满、正体左标、零表单框感） */
+  .info-stack {
+    position: absolute;
+    left: 76px;
+    top: 804px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    z-index: 12;
+  }
+  .info-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 58px;
+    border-radius: 29px;
+    background: linear-gradient(90deg, #0B55C4 0%, #2282F2 100%);
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 18px rgba(14, 70, 162, 0.14);
+    overflow: hidden;
+  }
+  .pill-left {
+    padding: 0 32px 0 28px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'AlimamaShuHeiTi', 'OPPOSans', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+  .pill-right {
+    height: 100%;
+    margin-left: -14px;
+    padding: 0 34px 0 30px;
+    border-radius: 29px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #EEF6FE 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'OPPOSans', 'SourceHanSansCN', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #0E2340;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    box-shadow: -3px 0 10px rgba(14, 72, 166, 0.10);
+  }
+
+  /* 底部 3 层叠加科技蓝波浪 + 亮白流光丝线 + 精密透视坐标线 */
+  .bottom-wave {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1920px;
+    height: 138px;
+    z-index: 15;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="slide" data-theme="light">
+  <img class="cover-visual-bg" src="assets/cover_visual.jpg" alt="DomDeck 封面视觉">
+  <div class="right-ambient-glow"></div>
+  <div class="lower-mist"></div>
+
+  <!-- Top-Left Brand Header -->
+  <div class="brand-header">
+    <div class="brand-mark"></div>
+    <div class="brand-title"><span class="brand-en">DOMDECK</span>· 原生 HTML 幻灯片精修工作台</div>
+  </div>
+
+  <!-- Hero Calligraphy Title: 所见即得 / 像素精修 -->
+  <div class="hero-calligraphy-wrap">
+    <img class="hero-calligraphy-img" src="assets/hero_calligraphy.png" alt="所见即得 像素精修">
+  </div>
+
+  <!-- Subtitle Bar -->
+  <div class="subtitle-bar">
+    <div class="sub-badge">
+      <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+        <rect x="6" y="10" width="30" height="22" rx="3" stroke="#FFFFFF" stroke-width="2.4"/>
+        <line x1="21" y1="5" x2="21" y2="37" stroke="#BCE4FF" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <line x1="2" y1="21" x2="40" y2="21" stroke="#BCE4FF" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <circle cx="21" cy="21" r="4" fill="#FFBE42"/>
+      </svg>
+    </div>
+    <div class="sub-pill">
+      <div class="sub-pill-text">专为 AI 幻灯片打造的原生可视化精修引擎</div>
+    </div>
+  </div>
+
+  <!-- Adaptive 2-Row Meta Info Pills -->
+  <div class="info-stack">
+    <div class="info-pill">
+      <div class="pill-left">原生引擎</div>
+      <div class="pill-right">同源 DOM 实时渲染，零画布畸变</div>
+    </div>
+    <div class="info-pill">
+      <div class="pill-left">无痕交付</div>
+      <div class="pill-right">纯净源码回写，4K 整图一键导出</div>
+    </div>
+  </div>
+
+  <!-- 3-Layer Bottom Sweeping Wave -->
+  <svg class="bottom-wave" viewBox="0 0 1920 138" preserveAspectRatio="none" fill="none">
+    <defs>
+      <linearGradient id="sfWBack" x1="0" y1="50" x2="1920" y2="50" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#8BC4FB"/>
+        <stop offset="48%" stop-color="#6BB0F8"/>
+        <stop offset="100%" stop-color="#90CBFD"/>
+      </linearGradient>
+      <linearGradient id="sfWMid" x1="0" y1="70" x2="1920" y2="70" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0B4FC4"/>
+        <stop offset="42%" stop-color="#083DA2"/>
+        <stop offset="76%" stop-color="#156AE8"/>
+        <stop offset="100%" stop-color="#2286F8"/>
+      </linearGradient>
+      <linearGradient id="sfWFront" x1="0" y1="100" x2="1920" y2="100" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#062A78"/>
+        <stop offset="54%" stop-color="#0B50C4"/>
+        <stop offset="100%" stop-color="#1672E6"/>
+      </linearGradient>
+      <linearGradient id="sfRimSilk" x1="0" y1="0" x2="1920" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+        <stop offset="32%" stop-color="#B8ECFF" stop-opacity="0.95"/>
+        <stop offset="68%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#76CCFF" stop-opacity="0.45"/>
+      </linearGradient>
+    </defs>
+    <!-- Layer 1: translucent atmospheric wave -->
+    <path d="M0 10 C 380 108, 940 112, 1380 74 C 1620 52, 1790 30, 1920 18 L 1920 138 L 0 138 Z" fill="url(#sfWBack)"/>
+    <!-- Layer 2: main deep royal blue wave -->
+    <path d="M0 28 C 360 120, 920 124, 1360 88 C 1600 68, 1770 48, 1920 38 L 1920 138 L 0 138 Z" fill="url(#sfWMid)"/>
+    <!-- Layer 3: foreground navy wave -->
+    <path d="M0 54 C 440 126, 1100 120, 1560 82 C 1730 66, 1840 58, 1920 54 L 1920 138 L 0 138 Z" fill="url(#sfWFront)" opacity="0.90"/>
+    <!-- Silk luminous rim line -->
+    <path d="M0 28 C 360 120, 920 124, 1360 88 C 1600 68, 1770 48, 1920 38" stroke="url(#sfRimSilk)" stroke-width="2.5" fill="none"/>
+    <!-- Precision geometric perspective grid lines on right -->
+    <g stroke="#C2E8FF" stroke-opacity="0.48" stroke-width="1.3">
+      <line x1="1580" y1="126" x2="1920" y2="66"/>
+      <line x1="1630" y1="134" x2="1920" y2="84"/>
+      <line x1="1710" y1="74" x2="1710" y2="136"/>
+      <line x1="1775" y1="62" x2="1775" y2="136"/>
+      <line x1="1840" y1="50" x2="1840" y2="136"/>
+    </g>
+  </svg>
+</div>
+</body>
+</html>

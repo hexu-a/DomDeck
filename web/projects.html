@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>项目中心 — DomDeck</title>
+  <link rel="stylesheet" href="/css/portal.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a class="brand" href="/">
+          <span class="brand-mark">DD</span>
+          <span>DomDeck</span>
+        </a>
+        <nav class="nav-links">
+          <a href="/">产品介绍</a>
+          <a href="/projects" class="active">项目中心</a>
+          <a href="/editor">编辑器</a>
+        </nav>
+      </div>
+      <div class="nav-actions">
+        <button id="btn-theme" class="btn btn-icon btn-ghost" title="切换白天 / 暗黑模式" aria-label="切换主题"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-main">
+    <!-- Only shown if built-in font directory is missing/misconfigured -->
+    <div id="fonts-warn" class="hub-warn-banner hidden">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>未检测到内置字库目录，请检查 <code>config.json</code> 中的 <code>fonts_dir</code> 配置，否则书法字体可能无法正常预览。</span>
+    </div>
+
+    <!-- Single Clean Primary Header -->
+    <div class="hub-header">
+      <div>
+        <h1 class="hub-title">项目中心</h1>
+        <p class="hub-sub">以本地文件夹为项目单位，自动检索一级 <code>.html</code> 幻灯片。</p>
+      </div>
+      <div class="hub-primary-acts">
+        <button id="btn-open-import-modal" class="btn">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>导入文件夹</span>
+        </button>
+        <button id="btn-open-new-modal" class="btn btn-primary">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>新建项目</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Single Clean Filter & Search Toolbar -->
+    <div class="hub-toolbar">
+      <div class="filter-tabs" role="tablist">
+        <button class="filter-tab active" data-filter="all">全部 (<span id="cnt-all">0</span>)</button>
+        <button class="filter-tab" data-filter="pinned">置顶 (<span id="cnt-pinned">0</span>)</button>
+        <button class="filter-tab" data-filter="exported">已导出 (<span id="cnt-exported">0</span>)</button>
+      </div>
+      <div class="hub-search-group">
+        <div class="search-wrap">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="inp-search" class="search-box" type="text" placeholder="搜索项目名称或路径..." />
+        </div>
+        <button id="btn-refresh" class="btn btn-icon" title="重新扫描本地项目目录" aria-label="刷新列表">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Project Cards Grid -->
+    <section id="proj-grid" class="proj-grid">
+      <div class="empty-state">正在加载项目列表...</div>
+    </section>
+  </main>
+
+  <!-- Fixed-Position Portal Card Action Menu (never clipped!) -->
+  <div id="card-menu" class="card-menu hidden" role="menu"></div>
+
+  <!-- Import Folder Modal -->
+  <div id="modal-import" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+      <div class="modal-head">
+        <h3 id="modal-import-title">导入本地项目文件夹</h3>
+        <button id="btn-close-import" class="btn btn-icon btn-ghost" aria-label="关闭">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>选择或粘贴项目文件夹绝对路径</label>
+          <div class="form-row">
+            <input id="inp-import-path" type="text" placeholder="例如：C:\Users\...\ppt测试\6" />
+            <button id="btn-browse-import" type="button" class="btn btn-sm">浏览文件夹</button>
+          </div>
+        </div>
+        <div class="rule-box">
+          导入标准：以单个本地文件夹作为项目单位，仅检索该文件夹下<strong>直接一级 <code>.html</code> 文件</strong>；嵌套子文件夹内部的 <code>.html</code> 不会计入项目幻灯片。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-cancel-import" type="button" class="btn">取消</button>
+        <button id="btn-confirm-import" type="button" class="btn btn-primary">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Project Modal -->
+  <div id="modal-new" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
+      <div class="modal-head">
+        <h3 id="modal-new-title">新建幻灯片项目</h3>
+        <button id="btn-close-new" class="btn btn-icon btn-ghost" aria-label="关闭">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>存放目录</label>
+          <div class="form-row">
+            <input id="new-parent-dir" type="text" placeholder="选择存放目录..." />
+            <button id="btn-browse-parent" type="button" class="btn btn-sm">浏览</button>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>项目名称</label>
+          <input id="new-folder-name" type="text" placeholder="输入项目名称" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-cancel-new" type="button" class="btn">取消</button>
+        <button id="btn-confirm-new" type="button" class="btn btn-primary">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/js/projects.js"></script>
+</body>
+</html>

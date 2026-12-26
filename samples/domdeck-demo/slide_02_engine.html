@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>DomDeck - 技术内核（正文页）</title>
+<link rel="stylesheet" href="library_base.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #E8F4FD;
+    font-family: 'OPPOSans', 'SourceHanSansCN', 'Microsoft YaHei', sans-serif;
+  }
+  .slide-canvas {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 68% 54% at 14% 12%, rgba(196, 230, 255, 0.74) 0%, rgba(255, 255, 255, 0) 64%),
+      radial-gradient(ellipse 62% 50% at 88% 14%, rgba(192, 226, 255, 0.68) 0%, rgba(255, 255, 255, 0) 66%),
+      linear-gradient(180deg, #E2F1FD 0%, #F5FAFF 36%, #FFFFFF 64%, #E6F3FD 100%);
+  }
+  .bg-beams {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(128deg, rgba(255,255,255,0) 14%, rgba(255,255,255,0.68) 25%, rgba(255,255,255,0) 36%),
+      linear-gradient(128deg, rgba(255,255,255,0) 62%, rgba(255,255,255,0.58) 72%, rgba(255,255,255,0) 82%);
+  }
+
+  /* 1:1 复刻 Q1_SET03_P05 顶栏（左侧二级主题 + 紧凑精致 4 章导航 + 品牌收口） */
+  .header {
+    position: absolute;
+    top: 0; left: 0;
+    width: 1920px; height: 142px;
+    z-index: 10;
+  }
+  .header-chevrons {
+    position: absolute;
+    left: 88px;
+    top: 64px;
+    width: 90px;
+    height: 52px;
+  }
+  .header-title {
+    position: absolute;
+    left: 190px;
+    top: 54px;
+    font-family: 'AlimamaShuHeiTi', 'OPPOSans', sans-serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: #0B5CC4;
+    letter-spacing: 2px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .nav-tabs {
+    position: absolute;
+    left: 486px;
+    top: 60px;
+    display: flex;
+    gap: 24px;
+  }
+  .nav-tab {
+    width: 224px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'OPPOSans', 'SourceHanSansCN', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #0B5CC4;
+    background: linear-gradient(180deg, #FFFFFF 0%, #ECF5FF 100%);
+    border: 2px solid #2A82D5;
+    border-bottom: 1.5px solid #8EC2EE;
+    border-radius: 12px 12px 5px 5px;
+    box-shadow: 0 3px 10px rgba(24, 114, 204, 0.10);
+    white-space: nowrap;
+  }
+  .nav-tab.active {
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #1E88F5 0%, #0657BC 100%);
+    border-color: #0959BC;
+    box-shadow: 0 5px 14px rgba(8, 86, 184, 0.28);
+  }
+  .header-brand-tag {
+    position: absolute;
+    right: 88px;
+    top: 68px;
+    font-family: 'Bebas', 'OPPOSans', sans-serif;
+    font-size: 32px;
+    letter-spacing: 3px;
+    color: #2A6EBF;
+    opacity: 0.78;
+    white-space: nowrap;
+  }
+  .header-line {
+    position: absolute;
+    left: 88px;
+    right: 88px;
+    top: 134px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(24,116,205,0.22) 0%, #1B75CE 18%, #1B75CE 82%, rgba(24,116,205,0.18) 100%);
+  }
+
+  /* 槽位 1：1:1 复刻 Q1_SET03_P05 科技总论断带 */
+  .tech-banner {
+    position: absolute;
+    left: 88px;
+    top: 154px;
+    width: 1744px;
+    height: 98px;
+    z-index: 6;
+  }
+  .tech-banner-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .tech-banner-text {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 8px;
+    font-family: 'OPPOSans', 'SourceHanSansCN', sans-serif;
+    font-size: 46px;
+    font-weight: 900;
+    color: #0B4FA8;
+    letter-spacing: 1.5px;
+  }
+  .tech-banner-text .hl-accent {
+    font-family: 'SourceHanSerifCN', 'OPPOSans', serif;
+    font-size: 54px;
+    font-weight: 900;
+    color: #E0640A;
+    margin-left: 4px;
+  }
+
+  /* 中区（y: 282–636px）：左侧满铺无硬框视觉锚点 + 右侧 Q1_SET03_P05 整体冰蓝科技大面板（六边形题头 + 3 列紧凑大数字舱） */
+  .mid-section {
+    position: absolute;
+    left: 88px;
+    top: 286px;
+    width: 1744px;
+    height: 350px;
+    display: flex;
+    align-items: stretch;
+    gap: 36px;
+    z-index: 5;
+  }
+
+  /* 左侧高清视觉锚点（满铺去白边割裂感 + 底部精致深蓝渐隐收口） */
+  .visual-anchor {
+    position: relative;
+    width: 632px;
+    height: 350px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(15, 76, 158, 0.16);
+    flex-shrink: 0;
+  }
+  .visual-anchor img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .visual-anchor-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 58px;
+    background: linear-gradient(90deg, #094EB8 0%, #1672DA 68%, #2C94F6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px;
+  }
+  .visual-anchor-tag {
+    font-family: 'OPPOSans', 'SourceHanSansCN', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 1.5px;
+  }
+  .visual-anchor-spec {
+    font-family: 'Bebas', 'OPPOSans', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: #FFE07D;
+  }
+
+  /* 右侧 Q1_SET03_P05 整体冰蓝科技大面板 + 六边形标题条 */
+  .kpi-panel {
+    position: relative;
+    flex: 1;
+    height: 350px;
+    background: linear-gradient(180deg, rgba(218, 239, 255, 0.76) 0%, rgba(255, 255, 255, 0.96) 54%, #FFFFFF 100%);
+    border: 2px solid #2A82D5;
+    border-radius: 12px;
+    box-shadow: 0 10px 26px rgba(15, 86, 170, 0.10);
+    padding: 58px 28px 26px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .hex-header {
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    transform: translateX(-50%);
+    width: 396px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+  }
+  .hex-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hex-title {
+    position: relative;
+    z-index: 2;
+    font-family: 'SourceHanSerifCN', 'OPPOSans', serif;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #FFFDF4;
+  }
+
+  /* 面板内 3 列纯净白透气大数字舱（严守 ≤2 层信息，彻底消灭大片死白） */
+  .kpi-cell {
+    background: #FFFFFF;
+    border: 1.5px solid #C8E2FA;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(18, 90, 176, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+  }
+  .kpi-num {
+    font-family: 'Bebas', 'OPPOSans', sans-serif;
+    font-size: 106px;
+    line-height: 0.96;
+    letter-spacing: 2px;
+    color: #0A56C2;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+  }
+  .kpi-cell.accent .kpi-num {
+    color: #E0640A;
+  }
+  .kpi-unit {
+    font-family: 'AlimamaShuHeiTi', 'OPPOSans', sans-serif;
+    font-size: 38px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .kpi-label {
+    font-family: 'OPPOSans', 'SourceHanSansCN', sans-serif;
+    font-size: 29px;
+    font-weight: 700;
+    color: #152A44;
+    text-align: center;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  /* 底部 Q1_SET03_P05 经典深蓝科技通栏大舞台（上浅下深、稳重压脚，彻底消灭 AI 塑料白卡） */
+  .bottom-stage {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 668px;
+    bottom: 24px;
+    background: linear-gradient(96deg, #0642A3 0%, #1065D4 48%, #2584EA 84%, #4BA4F5 100%);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(6, 56, 138, 0.24);
+    padding: 34px 64px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 34px;
+    z-index: 6;
+    overflow: hidden;
+  }
+  .bottom-stage::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(160, 224, 255, 0.2) 0%, rgba(255, 255, 255, 0.92) 50%, rgba(160, 224, 255, 0.2) 100%);
+  }
+
+  /* 3 组高通透纯白透气能力舱（深蓝舞台托起纯净白卡面，零拆词、饱满无死白） */
+  .cap-pod {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FF 100%);
+    border: 2px solid rgba(255, 255, 255, 0.96);
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(4, 34, 92, 0.22);
+    padding: 32px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+  }
+  .cap-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid #D9ECFD;
+  }
+  .cap-num {
+    width: 66px;
+    height: 48px;
+    transform: skewX(-16deg);
+    background: linear-gradient(135deg, #0B55C4 0%, #1E82F5 100%);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cap-num.orange {
+    background: linear-gradient(135deg, #D95506 0%, #F59A12 100%);
+  }
+  .cap-num span {
+    transform: skewX(16deg);
+    font-family: 'Bebas', 'OPPOSans', sans-serif;
+    font-size: 34px;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+  }
+  .cap-title {
+    font-family: 'YouSheBiaoTiHei', 'OPPOSans', sans-serif;
+    font-size: 40px;
+    font-weight: 400;
+    color: #0B469E;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+  .cap-desc {
+    font-family: 'OPPOSans', 'SourceHanSansCN', sans-serif;
+    font-size: 33px;
+    font-weight: 500;
+    line-height: 1.62;
+    color: #182C44;
+    padding-top: 2px;
+  }
+  .cap-desc .kw-orange {
+    font-family: 'SourceHanSerifCN', 'OPPOSans', serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: #E0640A;
+    margin: 0 3px;
+  }
+  .cap-desc .kw-blue {
+    font-family: 'SourceHanSerifCN', 'OPPOSans', serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: #0B58C2;
+    margin: 0 3px;
+  }
+</style>
+</head>
+<body>
+<div class="slide-canvas" data-theme="light">
+  <div class="bg-beams"></div>
+
+  <!-- 1:1 复刻 Q1_SET03_P05 顶栏 -->
+  <div class="header">
+    <svg class="header-chevrons" viewBox="0 0 92 54" fill="none">
+      <path d="M6 6 L24 27 L6 48 L19 48 L37 27 L19 6 Z" fill="#C4E1FC"/>
+      <path d="M31 6 L49 27 L31 48 L44 48 L62 27 L44 6 Z" fill="#77B9F7"/>
+      <path d="M56 6 L74 27 L56 48 L69 48 L87 27 L69 6 Z" fill="#1F7AE0"/>
+    </svg>
+    <div class="header-title">技术内核</div>
+    <div class="nav-tabs">
+      <div class="nav-tab">痛点破局</div>
+      <div class="nav-tab active">核心引擎</div>
+      <div class="nav-tab">精修矩阵</div>
+      <div class="nav-tab">纯净交付</div>
+    </div>
+    <div class="header-brand-tag">DOMDECK</div>
+    <div class="header-line"></div>
+  </div>
+
+  <!-- 槽位 1：总论断科技装饰带 -->
+  <div class="tech-banner">
+    <svg class="tech-banner-svg" viewBox="0 0 1744 98" fill="none" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="sfBannerBg2" x1="0" y1="0" x2="1744" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#D4EDFE" stop-opacity="0.16"/>
+          <stop offset="22%" stop-color="#D7EEFF" stop-opacity="0.70"/>
+          <stop offset="50%" stop-color="#F2F9FF" stop-opacity="0.96"/>
+          <stop offset="78%" stop-color="#D7EEFF" stop-opacity="0.70"/>
+          <stop offset="100%" stop-color="#D4EDFE" stop-opacity="0.16"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="14" width="1744" height="80" fill="url(#sfBannerBg2)"/>
+      <path d="M0 10 L414 10 L440 24 L1304 24 L1330 10 L1744 10" stroke="#1E7AD8" stroke-width="2.5"/>
+      <rect x="0" y="6" width="52" height="6" fill="#1E7AD8"/>
+      <rect x="1692" y="6" width="52" height="6" fill="#1E7AD8"/>
+      <g fill="#2A84DC" opacity="0.85">
+        <polygon points="446,10 462,10 452,20 436,20"/>
+        <polygon points="470,10 486,10 476,20 460,20"/>
+        <polygon points="494,10 510,10 500,20 484,20"/>
+        <polygon points="518,10 534,10 524,20 508,20"/>
+        <polygon points="542,10 558,10 548,20 532,20"/>
+        <polygon points="566,10 582,10 572,20 556,20"/>
+        <polygon points="590,10 606,10 596,20 580,20"/>
+        <polygon points="1138,10 1154,10 1144,20 1128,20"/>
+        <polygon points="1162,10 1178,10 1168,20 1152,20"/>
+        <polygon points="1186,10 1202,10 1192,20 1176,20"/>
+        <polygon points="1210,10 1226,10 1216,20 1200,20"/>
+        <polygon points="1234,10 1250,10 1240,20 1224,20"/>
+        <polygon points="1258,10 1274,10 1264,20 1248,20"/>
+        <polygon points="1282,10 1298,10 1288,20 1272,20"/>
+      </g>
+      <line x1="0" y1="56" x2="110" y2="56" stroke="#7FB8EA" stroke-width="1.5"/>
+      <path d="M40 28 Q46 52 68 56 Q46 60 40 84 Q40 60 40 28 Z" fill="#156FC9"/>
+      <path d="M78 28 Q84 52 106 56 Q84 60 78 84 Q78 60 78 28 Z" fill="#156FC9"/>
+      <line x1="1634" y1="56" x2="1744" y2="56" stroke="#7FB8EA" stroke-width="1.5"/>
+      <path d="M1666 28 Q1660 52 1638 56 Q1660 60 1666 84 Q1666 60 1666 28 Z" fill="#156FC9"/>
+      <path d="M1704 28 Q1698 52 1676 56 Q1698 60 1704 84 Q1704 60 1704 28 Z" fill="#156FC9"/>
+      <line x1="0" y1="81" x2="1744" y2="81" stroke="#89C0ED" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="0" y1="95" x2="1744" y2="95" stroke="#1E7AD8" stroke-width="2.5"/>
+    </svg>
+    <div class="tech-banner-text">
+      告别代码盲调，编辑态即4K<span class="hl-accent">像素级成品</span>
+    </div>
+  </div>
+
+  <!-- 中区：左侧满铺高清视觉锚点 + 右侧整体冰蓝科技大面板（六边形题头 + 3 列大数字舱） -->
+  <div class="mid-section">
+    <div class="visual-anchor">
+      <img src="assets/engine_visual.jpg" alt="1920x1080 原生渲染与矢量精修引擎">
+      <div class="visual-anchor-bar">
+        <span class="visual-anchor-tag">三层解耦原生渲染核</span>
+        <span class="visual-anchor-spec">1920 × 1080</span>
+      </div>
+    </div>
+
+    <div class="kpi-panel">
+      <div class="hex-header">
+        <svg class="hex-svg" viewBox="0 0 396 56" fill="none" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sfHexG" x1="0" y1="0" x2="396" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1E82E5"/>
+              <stop offset="50%" stop-color="#0B5BC2"/>
+              <stop offset="100%" stop-color="#1E82E5"/>
+            </linearGradient>
+          </defs>
+          <polygon points="24,3 372,3 394,28 372,53 24,53 2,28" fill="url(#sfHexG)" stroke="#8ECBF8" stroke-width="2"/>
+          <path d="M34 21 L41 28 L34 35 M42 21 L49 28 L42 35" stroke="#74BEFA" stroke-width="2" fill="none"/>
+          <path d="M362 21 L355 28 L362 35 M354 21 L347 28 L354 35" stroke="#74BEFA" stroke-width="2" fill="none"/>
+        </svg>
+        <div class="hex-title">核心性能基准</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-num">100%</div>
+        <div class="kpi-label">同源 DOM 原生渲染</div>
+      </div>
+      <div class="kpi-cell accent">
+        <div class="kpi-num">13<span class="kpi-unit">类</span></div>
+        <div class="kpi-label">矢量形状与布尔运算</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-num">4K</div>
+        <div class="kpi-label">整图 PPTX 无损直出</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 Q1_SET03_P05 经典深蓝科技通栏大舞台 + 3 组纯净白透气能力舱 -->
+  <div class="bottom-stage">
+    <div class="cap-pod">
+      <div class="cap-head">
+        <div class="cap-num"><span>01</span></div>
+        <div class="cap-title">安全自由拖拽</div>
+      </div>
+      <div class="cap-desc">流式排版<span class="kw-orange">独立偏移</span>，<br>防抖护航，改字绝不误拖。</div>
+    </div>
+
+    <div class="cap-pod">
+      <div class="cap-head">
+        <div class="cap-num orange"><span>02</span></div>
+        <div class="cap-title">局部多色精编</div>
+      </div>
+      <div class="cap-desc">单句框选即可<span class="kw-orange">局部渐变</span>，<br>描边与阴影全量直调。</div>
+    </div>
+
+    <div class="cap-pod">
+      <div class="cap-head">
+        <div class="cap-num"><span>03</span></div>
+        <div class="cap-title">纯净无痕交付</div>
+      </div>
+      <div class="cap-desc">自动备份并<span class="kw-blue">剥离痕迹</span>，<br>一键导出即答辩成品。</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

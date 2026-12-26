@@ -1,0 +1,164 @@
+/* ==========================================================================
+   cn-competition-ppt v3.7.0 — 统一语义色板、纯正双分类字库（35款）与零毛刺书法描边工具类
+   分类目录：assets/fonts/calligraphy/（18款纯正毛笔书法） + assets/fonts/non_calligraphy/（17款非书法）
+   ========================================================================== */
+
+/* ---------- 1A. 纯正毛笔书法字体库 (assets/fonts/calligraphy/ · 18款，T0 三大王牌置顶) ---------- */
+@font-face { font-family: 'YanShiXinShouShu'; src: url('../assets/fonts/calligraphy/演示新手书.ttf') format('truetype'), url('assets/fonts/calligraphy/演示新手书.ttf') format('truetype'), url('fonts/calligraphy/演示新手书.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'ChaoZiSheHongShu'; src: url('../assets/fonts/calligraphy/潮字社国风鸿书简-闪.ttf') format('truetype'), url('assets/fonts/calligraphy/潮字社国风鸿书简-闪.ttf') format('truetype'), url('fonts/calligraphy/潮字社国风鸿书简-闪.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YanShiLiuYunKai'; src: url('../assets/fonts/calligraphy/演示流云楷.ttf') format('truetype'), url('assets/fonts/calligraphy/演示流云楷.ttf') format('truetype'), url('fonts/calligraphy/演示流云楷.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YanShiChunFengKai'; src: url('../assets/fonts/calligraphy/Slidechunfeng-Regular.ttf') format('truetype'), url('assets/fonts/calligraphy/Slidechunfeng-Regular.ttf') format('truetype'), url('fonts/calligraphy/Slidechunfeng-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YanShiXiaXingKai'; src: url('../assets/fonts/calligraphy/Slidexiaxing-Regular.ttf') format('truetype'), url('assets/fonts/calligraphy/Slidexiaxing-Regular.ttf') format('truetype'), url('fonts/calligraphy/Slidexiaxing-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YanShiQiuHongKai'; src: url('../assets/fonts/calligraphy/演示秋鸿楷2.0.ttf') format('truetype'), url('assets/fonts/calligraphy/演示秋鸿楷2.0.ttf') format('truetype'), url('fonts/calligraphy/演示秋鸿楷2.0.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YunFengJingLong'; src: url('../assets/fonts/calligraphy/云峰静龙行书.ttf') format('truetype'), url('assets/fonts/calligraphy/云峰静龙行书.ttf') format('truetype'), url('fonts/calligraphy/云峰静龙行书.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'ZhiMangXing'; src: url('../assets/fonts/calligraphy/ZhiMangXing-Regular.ttf') format('truetype'), url('assets/fonts/calligraphy/ZhiMangXing-Regular.ttf') format('truetype'), url('fonts/calligraphy/ZhiMangXing-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YeGenYouXingShu'; src: url('../assets/fonts/calligraphy/叶根友毛笔行书.TTF') format('truetype'), url('assets/fonts/calligraphy/叶根友毛笔行书.TTF') format('truetype'), url('fonts/calligraphy/叶根友毛笔行书.TTF') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YunFengFeiYun'; src: url('../assets/fonts/calligraphy/云峰飞云体.ttf') format('truetype'), url('assets/fonts/calligraphy/云峰飞云体.ttf') format('truetype'), url('fonts/calligraphy/云峰飞云体.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'HongLeiBanShu'; src: url('../assets/fonts/calligraphy/鸿雷板书简体.ttf') format('truetype'), url('assets/fonts/calligraphy/鸿雷板书简体.ttf') format('truetype'), url('fonts/calligraphy/鸿雷板书简体.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'MaShanZheng'; src: url('../assets/fonts/calligraphy/MaShanZheng-Regular.ttf') format('truetype'), url('assets/fonts/calligraphy/MaShanZheng-Regular.ttf') format('truetype'), url('fonts/calligraphy/MaShanZheng-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'PangMenZhengDao'; src: url('../assets/fonts/calligraphy/庞门正道粗书体6.0.ttf') format('truetype'), url('assets/fonts/calligraphy/庞门正道粗书体6.0.ttf') format('truetype'), url('fonts/calligraphy/庞门正道粗书体6.0.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YanShiYouRanXiaoKai'; src: url('../assets/fonts/calligraphy/slideyouran-Regular.ttf') format('truetype'), url('assets/fonts/calligraphy/slideyouran-Regular.ttf') format('truetype'), url('fonts/calligraphy/slideyouran-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'JiMoZhongGuoFeng'; src: url('../assets/fonts/calligraphy/即墨中国风.ttf') format('truetype'), url('assets/fonts/calligraphy/即墨中国风.ttf') format('truetype'), url('fonts/calligraphy/即墨中国风.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'HYShangWeiShouShu'; src: url('../assets/fonts/calligraphy/汉仪尚巍手书W.ttf') format('truetype'), url('assets/fonts/calligraphy/汉仪尚巍手书W.ttf') format('truetype'), url('fonts/calligraphy/汉仪尚巍手书W.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'LongCang'; src: url('../assets/fonts/calligraphy/LongCang-Regular.ttf') format('truetype'), url('assets/fonts/calligraphy/LongCang-Regular.ttf') format('truetype'), url('fonts/calligraphy/LongCang-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'LiuJianMaoCao'; src: url('../assets/fonts/calligraphy/LiuJianMaoCao-Regular.ttf') format('truetype'), url('assets/fonts/calligraphy/LiuJianMaoCao-Regular.ttf') format('truetype'), url('fonts/calligraphy/LiuJianMaoCao-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+
+/* ---------- 1B. 非书法字体库 (assets/fonts/non_calligraphy/ · 17款) ---------- */
+@font-face { font-family: 'OPPOSans'; src: url('../assets/fonts/non_calligraphy/OPPOSans M.ttf') format('truetype'), url('assets/fonts/non_calligraphy/OPPOSans M.ttf') format('truetype'), url('fonts/non_calligraphy/OPPOSans M.ttf') format('truetype'); font-weight: 500; font-style: normal; }
+@font-face { font-family: 'OPPOSans'; src: url('../assets/fonts/non_calligraphy/OPPOSans B.ttf') format('truetype'), url('assets/fonts/non_calligraphy/OPPOSans B.ttf') format('truetype'), url('fonts/non_calligraphy/OPPOSans B.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+@font-face { font-family: 'OPPOSans'; src: url('../assets/fonts/non_calligraphy/OPPOSans H.ttf') format('truetype'), url('assets/fonts/non_calligraphy/OPPOSans H.ttf') format('truetype'), url('fonts/non_calligraphy/OPPOSans H.ttf') format('truetype'); font-weight: 900; font-style: normal; }
+
+@font-face { font-family: 'SourceHanSansCN'; src: url('../assets/fonts/non_calligraphy/思源黑体 CN Regular.otf') format('opentype'), url('assets/fonts/non_calligraphy/思源黑体 CN Regular.otf') format('opentype'), url('fonts/non_calligraphy/思源黑体 CN Regular.otf') format('opentype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'SourceHanSansCN'; src: url('../assets/fonts/non_calligraphy/思源黑体 CN Bold.otf') format('opentype'), url('assets/fonts/non_calligraphy/思源黑体 CN Bold.otf') format('opentype'), url('fonts/non_calligraphy/思源黑体 CN Bold.otf') format('opentype'); font-weight: 700; font-style: normal; }
+
+@font-face { font-family: 'SourceHanSerifCN'; src: url('../assets/fonts/non_calligraphy/思源宋体 CN SemiBold.otf') format('opentype'), url('assets/fonts/non_calligraphy/思源宋体 CN SemiBold.otf') format('opentype'), url('fonts/non_calligraphy/思源宋体 CN SemiBold.otf') format('opentype'); font-weight: 600; font-style: normal; }
+@font-face { font-family: 'SourceHanSerifCN'; src: url('../assets/fonts/non_calligraphy/思源宋体 CN Heavy.otf') format('opentype'), url('assets/fonts/non_calligraphy/思源宋体 CN Heavy.otf') format('opentype'), url('fonts/non_calligraphy/思源宋体 CN Heavy.otf') format('opentype'); font-weight: 900; font-style: normal; }
+
+@font-face { font-family: 'AlimamaShuHeiTi'; src: url('../assets/fonts/non_calligraphy/AlimamaShuHeiTi-Bold.ttf') format('truetype'), url('assets/fonts/non_calligraphy/AlimamaShuHeiTi-Bold.ttf') format('truetype'), url('fonts/non_calligraphy/AlimamaShuHeiTi-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+@font-face { font-family: 'AlimamaDongFangDaKai'; src: url('../assets/fonts/non_calligraphy/Alimama_DongFangDaKai_Regular.ttf') format('truetype'), url('assets/fonts/non_calligraphy/Alimama_DongFangDaKai_Regular.ttf') format('truetype'), url('fonts/non_calligraphy/Alimama_DongFangDaKai_Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'YouSheBiaoTiHei'; src: url('../assets/fonts/non_calligraphy/优设标题黑.ttf') format('truetype'), url('assets/fonts/non_calligraphy/优设标题黑.ttf') format('truetype'), url('fonts/non_calligraphy/优设标题黑.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'SmileySans'; src: url('../assets/fonts/non_calligraphy/SmileySans-Oblique.ttf') format('truetype'), url('assets/fonts/non_calligraphy/SmileySans-Oblique.ttf') format('truetype'), url('fonts/non_calligraphy/SmileySans-Oblique.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'ZCOOLQingKe'; src: url('../assets/fonts/non_calligraphy/ZCOOLQingKeHuangYou-Regular.ttf') format('truetype'), url('assets/fonts/non_calligraphy/ZCOOLQingKeHuangYou-Regular.ttf') format('truetype'), url('fonts/non_calligraphy/ZCOOLQingKeHuangYou-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'ZCOOLXiaoWei'; src: url('../assets/fonts/non_calligraphy/ZCOOLXiaoWei-Regular.ttf') format('truetype'), url('assets/fonts/non_calligraphy/ZCOOLXiaoWei-Regular.ttf') format('truetype'), url('fonts/non_calligraphy/ZCOOLXiaoWei-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'Bebas'; src: url('../assets/fonts/non_calligraphy/Bebas.TTF') format('truetype'), url('assets/fonts/non_calligraphy/Bebas.TTF') format('truetype'), url('fonts/non_calligraphy/Bebas.TTF') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'Butler'; src: url('../assets/fonts/non_calligraphy/Butler.otf') format('opentype'), url('assets/fonts/non_calligraphy/Butler.otf') format('opentype'), url('fonts/non_calligraphy/Butler.otf') format('opentype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'Roboto'; src: url('../assets/fonts/non_calligraphy/Roboto Regular.ttf') format('truetype'), url('assets/fonts/non_calligraphy/Roboto Regular.ttf') format('truetype'), url('fonts/non_calligraphy/Roboto Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'Roboto'; src: url('../assets/fonts/non_calligraphy/Roboto Bold.ttf') format('truetype'), url('assets/fonts/non_calligraphy/Roboto Bold.ttf') format('truetype'), url('fonts/non_calligraphy/Roboto Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+
+/* ---------- 2. 零毛刺书法外描边工具类（严禁对书法字使用 -webkit-text-stroke） ---------- */
+/* 封面/尾页超大主标专用：双环 24 向圆周平滑白描边 + 柔影，100% 消除 miter 尖角毛刺 */
+.cal-outline-white {
+  text-shadow:
+    6px 0 0 #fff, 5.5px 2.3px 0 #fff, 4.2px 4.2px 0 #fff, 2.3px 5.5px 0 #fff,
+    0 6px 0 #fff, -2.3px 5.5px 0 #fff, -4.2px 4.2px 0 #fff, -5.5px 2.3px 0 #fff,
+    -6px 0 0 #fff, -5.5px -2.3px 0 #fff, -4.2px -4.2px 0 #fff, -2.3px -5.5px 0 #fff,
+    0 -6px 0 #fff, 2.3px -5.5px 0 #fff, 4.2px -4.2px 0 #fff, 5.5px -2.3px 0 #fff,
+    3px 0 0 #fff, 2.1px 2.1px 0 #fff, 0 3px 0 #fff, -2.1px 2.1px 0 #fff,
+    -3px 0 0 #fff, -2.1px -2.1px 0 #fff, 0 -3px 0 #fff, 2.1px -2.1px 0 #fff;
+  filter: drop-shadow(0 6px 8px rgba(14, 48, 92, 0.26));
+}
+
+/* 目录/中等字号专用：精巧圆润细白边 */
+.cal-outline-white-sm {
+  text-shadow:
+    3.5px 0 0 #fff, 3px 1.8px 0 #fff, 1.8px 3px 0 #fff, 0 3.5px 0 #fff,
+    -1.8px 3px 0 #fff, -3px 1.8px 0 #fff, -3.5px 0 0 #fff, -3px -1.8px 0 #fff,
+    -1.8px -3px 0 #fff, 0 -3.5px 0 #fff, 1.8px -3px 0 #fff, 3px -1.8px 0 #fff;
+  filter: drop-shadow(0 4px 5px rgba(14, 48, 92, 0.20));
+}
+
+/* ---------- 3. 统一语义色板 Token（默认：田园蓝绿） ---------- */
+:root {
+  --theme-primary: #2478B8;
+  --theme-primary-dark: #144F82;
+  --theme-primary-light: #E8F4FC;
+  --theme-accent: #E28612;
+  --theme-accent-dark: #A65604;
+  --theme-accent-light: #FFF5E4;
+  --theme-bg: #F4F9FD;
+  --theme-surface: rgba(255, 255, 255, 0.94);
+  --theme-border: rgba(36, 120, 184, 0.24);
+  --theme-text: #1B2A38;
+  --theme-muted: #52677A;
+  --font-calligraphy: 'YanShiXinShouShu', 'ChaoZiSheHongShu', 'YanShiLiuYunKai', 'YanShiChunFengKai', serif;
+  --font-art: 'YouSheBiaoTiHei', 'SmileySans', 'AlimamaShuHeiTi', 'OPPOSans', sans-serif;
+  --font-serif: 'SourceHanSerifCN', 'AlimamaDongFangDaKai', serif;
+  --font-heading: 'AlimamaShuHeiTi', 'YouSheBiaoTiHei', 'OPPOSans', sans-serif;
+  --font-body: 'OPPOSans', 'SourceHanSansCN', 'Microsoft YaHei', sans-serif;
+  --font-num: 'Bebas', 'Butler', 'OPPOSans', sans-serif;
+}
+
+/* 三农生态青绿 + 暖麦金 */
+[data-theme="agri-green"] {
+  --theme-primary: #1F7A4D;
+  --theme-primary-dark: #124D30;
+  --theme-primary-light: #EAF6EF;
+  --theme-accent: #D97E10;
+  --theme-accent-dark: #9B5204;
+  --theme-accent-light: #FFF6E5;
+  --theme-bg: #F5FAF7;
+  --theme-surface: rgba(255, 255, 255, 0.95);
+  --theme-border: rgba(31, 122, 77, 0.24);
+  --theme-text: #1A2E24;
+  --theme-muted: #4E6659;
+}
+
+/* 科技/工科/医疗清透蓝 + 工业橙 */
+[data-theme="tech-blue"] {
+  --theme-primary: #1B6EC2;
+  --theme-primary-dark: #0E417A;
+  --theme-primary-light: #EBF3FC;
+  --theme-accent: #E8621A;
+  --theme-accent-dark: #B03E06;
+  --theme-accent-light: #FFF1E8;
+  --theme-bg: #F3F8FD;
+  --theme-surface: rgba(255, 255, 255, 0.95);
+  --theme-border: rgba(27, 110, 194, 0.24);
+  --theme-text: #162436;
+  --theme-muted: #4E637B;
+}
+
+/* 硬核赛博/非遗暗黑深蓝 + 暖金 */
+[data-theme="cyber-dark"] {
+  --theme-primary: #3AA0FF;
+  --theme-primary-dark: #0B1B34;
+  --theme-primary-light: rgba(58, 160, 255, 0.16);
+  --theme-accent: #F2D28B;
+  --theme-accent-dark: #C2963E;
+  --theme-accent-light: rgba(242, 210, 139, 0.16);
+  --theme-bg: #0C1D36;
+  --theme-surface: rgba(18, 42, 76, 0.88);
+  --theme-border: rgba(242, 210, 139, 0.30);
+  --theme-text: #F4F7FB;
+  --theme-muted: #B6C7DE;
+}
+
+/* 国风非遗宣纸暖白 + 朱砂/琥珀金 */
+[data-theme="heritage-warm"] {
+  --theme-primary: #8C3B2B;
+  --theme-primary-dark: #5C2217;
+  --theme-primary-light: #F9EFEA;
+  --theme-accent: #C78D2E;
+  --theme-accent-dark: #8C5E12;
+  --theme-accent-light: #FDF6E6;
+  --theme-bg: #FAF6EE;
+  --theme-surface: rgba(255, 252, 246, 0.95);
+  --theme-border: rgba(140, 59, 43, 0.24);
+  --theme-text: #2A1D19;
+  --theme-muted: #6B564E;
+}
+
+/* 党政/红旅/公益红金 */
+[data-theme="red-gold"] {
+  --theme-primary: #B81D24;
+  --theme-primary-dark: #7A0E14;
+  --theme-primary-light: #FDEEEF;
+  --theme-accent: #D99B26;
+  --theme-accent-dark: #9B6A0D;
+  --theme-accent-light: #FFF8E6;
+  --theme-bg: #FDF9F7;
+  --theme-surface: rgba(255, 255, 255, 0.96);
+  --theme-border: rgba(184, 29, 36, 0.24);
+  --theme-text: #2B1718;
+  --theme-muted: #6E5253;
+}

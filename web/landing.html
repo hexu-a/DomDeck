@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DomDeck — 1920×1080 原生 HTML 幻灯片精修工作台</title>
+  <link rel="stylesheet" href="/css/portal.css" />
+</head>
+<body>
+  <div id="scroll-progress" class="scroll-progress"></div>
+  <canvas id="global-grid-canvas" class="global-grid-canvas" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a class="brand" href="/">
+          <span class="brand-mark">DD</span>
+          <span>DomDeck</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#workflow">交互叙事</a>
+          <a href="#features">核心能力</a>
+          <a href="#boundaries">设计边界</a>
+        </nav>
+      </div>
+      <div class="nav-actions">
+        <button id="btn-theme" class="btn btn-icon btn-ghost" title="切换白天 / 暗黑模式" aria-label="切换主题"></button>
+        <a href="/editor" class="btn btn-ghost btn-sm">编辑器</a>
+        <a href="/projects" class="btn btn-primary btn-sm">项目中心</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero: 64px Grid-Locked Typographic Title + Real 1920x1080 Cover Live Sandbox -->
+    <div class="landing-hero-wrap">
+      <section class="section hero">
+        <div class="hero-eyebrow-row enter-fade d0">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>专为 1920×1080 HTML 幻灯片打造的本地可视化精修台</span>
+          </div>
+        </div>
+
+        <div class="hero-title-row">
+          <!-- Row 1: 10 cells (640px), Row 2: 8 cells (512px) — both even so every cell aligns 100% with global 64px grid -->
+          <h1 class="hero-title hero-grid-title" id="hero-grid-title">
+            <span class="ht-anc tl" aria-hidden="true"></span><span class="ht-anc tr" aria-hidden="true"></span>
+            <span class="ht-anc bl" aria-hidden="true"></span><span class="ht-anc br" aria-hidden="true"></span>
+            <span class="ht-meta" aria-hidden="true">h1.hero-title · 64px Grid Locked</span>
+            <span class="mask-line d1"><span class="ht-cells"><i class="ht-cell">编</i><i class="ht-cell">辑</i><i class="ht-cell">态</i><i class="ht-cell">与</i><i class="ht-cell is-w2">4K</i><i class="ht-cell">答</i><i class="ht-cell">辩</i><i class="ht-cell">成</i><i class="ht-cell">品</i></span></span>
+            <span class="mask-line d2"><span class="accent-word ht-cells"><i class="ht-cell is-w3">100%</i><i class="ht-cell">像</i><i class="ht-cell">素</i><i class="ht-cell">级</i><i class="ht-cell">一</i><i class="ht-cell">致</i></span></span>
+          </h1>
+        </div>
+
+        <p class="hero-desc enter-fade d3">
+          不转 Canvas，不破坏原有 HTML 结构。在浏览器同源画布上，用 PowerPoint 般的直觉精修每一帧细节，一键输出 3840×2160 整图答辩文件。
+        </p>
+
+        <div class="hero-cta enter-fade d4">
+          <a href="/projects" class="btn btn-primary btn-lg btn-magnetic"><span class="mag-inner">打开项目中心</span></a>
+          <a href="/editor" class="btn btn-lg btn-magnetic"><span class="mag-inner">继续上次编辑</span></a>
+        </div>
+
+        <!-- Real 1920x1080 Same-Origin Interactive Workbench (slide_01_cover.html) -->
+        <div class="stage-perspective enter-stage">
+          <div class="playground-shell" id="playground">
+            <!-- Window Chrome Topbar -->
+            <div class="pg-topbar">
+              <div class="pg-top-left">
+                <div class="pg-dots">
+                  <span class="pg-dot d-r"></span>
+                  <span class="pg-dot d-y"></span>
+                  <span class="pg-dot d-g"></span>
+                </div>
+                <div class="pg-file-tab">
+                  <span class="pg-live-dot"></span>
+                  <span>slide_01_cover.html</span>
+                </div>
+              </div>
+              <div class="pg-coord-pill">1920 × 1080</div>
+              <div class="pg-top-right">
+                <button type="button" id="pg-reset" class="btn btn-sm">复位</button>
+              </div>
+            </div>
+
+            <!-- Main Workbench Body -->
+            <div class="pg-body">
+              <!-- Left 42px Tool Rail (Visual Indicator) -->
+              <aside class="pg-tool-rail" aria-hidden="true">
+                <div class="pg-tool-btn active" title="选择与拖拽">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M5 3l14 9-7 1.8L9.5 21z"/></svg>
+                </div>
+                <div class="pg-tool-btn" title="8 向缩放">
+                  <svg class="ico" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </div>
+                <div class="pg-tool-btn" title="磁吸对齐">
+                  <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><rect x="5" y="7" width="14" height="4" rx="1"/><rect x="7" y="13" width="10" height="4" rx="1"/></svg>
+                </div>
+                <div class="pg-tool-btn" title="锁定底图">
+                  <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+              </aside>
+
+              <!-- Center Stage with Top & Left Precision Pixel Rulers -->
+              <div class="pg-stage-wrap">
+                <div class="pg-ruler-corner">px</div>
+                <div class="pg-ruler-h" aria-hidden="true">
+                  <span>0</span><span>480</span><span>960</span><span>1440</span><span>1920</span>
+                </div>
+                <div class="pg-ruler-v" aria-hidden="true">
+                  <span>0</span><span>540</span><span>1080</span>
+                </div>
+
+                <div class="pg-stage">
+                  <div class="live-frame-box" id="hero-frame-box">
+                    <iframe
+                      id="hero-slide-iframe"
+                      class="live-slide-iframe"
+                      src="/demo-slides/slide_01_cover.html"
+                      title="DomDeck 真实封面幻灯片"
+                      scrolling="no"
+                    ></iframe>
+                    <!-- Parent Unscaled Interaction Overlay (Selection + 8 Handles + Magnetic Guides) -->
+                    <div class="live-overlay" id="hero-live-overlay">
+                      <div class="lo-snap-v" data-snap-v><span>960px</span></div>
+                      <div class="lo-snap-h" data-snap-h><span>540px</span></div>
+                      <div class="lo-hover-box" data-hover-box></div>
+                      <div class="lo-sel-box" data-sel-box>
+                        <span class="lo-sel-tag" data-sel-tag></span>
+                        <span class="lo-handle" data-dir="nw"></span>
+                        <span class="lo-handle" data-dir="n"></span>
+                        <span class="lo-handle" data-dir="ne"></span>
+                        <span class="lo-handle" data-dir="e"></span>
+                        <span class="lo-handle" data-dir="se"></span>
+                        <span class="lo-handle" data-dir="s"></span>
+                        <span class="lo-handle" data-dir="sw"></span>
+                        <span class="lo-handle" data-dir="w"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Synced Live Telemetry Inspector -->
+              <div class="pg-inspector">
+                <div class="pg-ins-group is-focused">
+                  <div class="pg-sec-label">
+                    <span>节点</span>
+                  </div>
+                  <div class="pg-node-pill" id="pg-sel-name">div.hero-calligraphy-wrap</div>
+                </div>
+
+                <div class="pg-ins-group">
+                  <div class="pg-sec-label">
+                    <span>几何</span>
+                    <span class="pg-mono">px</span>
+                  </div>
+                  <div class="pg-coord-grid">
+                    <div class="pg-coord-cell"><span>X</span><b id="pg-val-x">56</b></div>
+                    <div class="pg-coord-cell"><span>Y</span><b id="pg-val-y">126</b></div>
+                    <div class="pg-coord-cell"><span>W</span><b id="pg-val-w">972</b></div>
+                    <div class="pg-coord-cell"><span>H</span><b id="pg-val-h">550</b></div>
+                  </div>
+                </div>
+
+                <div class="pg-css-box">
+                  <div class="pg-css-head">
+                    <span>CSS</span>
+                    <span class="pg-mono" id="pg-val-tx">0, 0</span>
+                  </div>
+                  <pre class="pg-css-code" id="pg-css-code">.hero-calligraphy-wrap {
+  translate: 0px 0px;
+  width: 972px;
+  height: 550px;
+}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3-Act Sticky Scroll-Driven Storytelling Stage (Real slide_02_engine.html) -->
+    <section id="workflow" class="story-section">
+      <div class="sec-head reveal">
+        <div class="sec-kicker">Scroll Storytelling</div>
+        <h2 class="sec-h2">三幕闭环：真实正文页同源体验</h2>
+        <p class="sec-sub">下方舞台直接加载原始 1920×1080 正文页，随滚动体验同源解剖、安全移动缩放与 4K 交付。</p>
+      </div>
+
+      <div class="story-track" id="story-track">
+        <div class="story-sticky">
+          <div class="story-nav">
+            <div class="story-rail"><div class="story-rail-fill" id="story-rail-fill"></div></div>
+            <button type="button" class="story-step active" data-act="0">
+              <div class="story-step-num">ACT 01 · INSPECT</div>
+              <h3>原生同源 DOM 解剖</h3>
+              <p>直接读取原始 <code>slide_02_engine.html</code>，完整保留 Flex 网格、SVG 装饰与多字体层级。</p>
+            </button>
+            <button type="button" class="story-step" data-act="1">
+              <div class="story-step-num">ACT 02 · REFINE</div>
+              <h3>安全拖拽与 8 向缩放</h3>
+              <p>直接在右侧真实正文页上拖动任意能力卡、数字卡或视觉锚点，体验 960px 中心磁吸且不炸版。</p>
+            </button>
+            <button type="button" class="story-step" data-act="2">
+              <div class="story-step-num">ACT 03 · DELIVER</div>
+              <h3>纯净回写与 4K 交付</h3>
+              <p>自动留存 <code>.backup/</code> 原稿并剥离全部临时属性，一键输出 3840×2160 整图 <code>.pptx</code>。</p>
+            </button>
+          </div>
+
+          <div class="story-stage-card">
+            <div class="story-telemetry">
+              <div class="st-tel-badge">
+                <span class="st-tel-dot"></span>
+                <span id="st-tel-act">ACT 01 · DOM INSPECT</span>
+              </div>
+              <div class="st-tel-right">
+                <span class="st-tel-metric" id="st-tel-metric">slide_02_engine.html · 1920×1080</span>
+                <button type="button" class="btn btn-sm" id="st-reset-btn">复位</button>
+              </div>
+            </div>
+
+            <div class="story-canvas" id="story-canvas" data-act="0">
+              <div class="live-frame-box" id="story-frame-box">
+                <iframe
+                  id="story-slide-iframe"
+                  class="live-slide-iframe"
+                  src="/demo-slides/slide_02_engine.html"
+                  title="DomDeck 真实正文幻灯片"
+                  scrolling="no"
+                ></iframe>
+                <div class="live-overlay" id="story-live-overlay">
+                  <!-- Act 1 Blueprint Outlines Layer -->
+                  <div class="st-xray-layer" id="st-xray-layer"></div>
+                  <!-- Interactive Selection + 8 Handles + Magnetic Guides -->
+                  <div class="lo-snap-v" data-snap-v><span>960px</span></div>
+                  <div class="lo-snap-h" data-snap-h><span>540px</span></div>
+                  <div class="lo-hover-box" data-hover-box></div>
+                  <div class="lo-sel-box" data-sel-box>
+                    <span class="lo-sel-tag" data-sel-tag></span>
+                    <span class="lo-handle" data-dir="nw"></span>
+                    <span class="lo-handle" data-dir="n"></span>
+                    <span class="lo-handle" data-dir="ne"></span>
+                    <span class="lo-handle" data-dir="e"></span>
+                    <span class="lo-handle" data-dir="se"></span>
+                    <span class="lo-handle" data-dir="s"></span>
+                    <span class="lo-handle" data-dir="sw"></span>
+                    <span class="lo-handle" data-dir="w"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Act 3 Precision Scanline + 3 Staggered Delivery Chips -->
+              <div class="st-scanline"></div>
+              <div class="st-deliver-row">
+                <span class="st-del-chip d1">✓ slide.html 纯净回写</span>
+                <span class="st-del-chip d2">✓ .backup/ 原稿留存</span>
+                <span class="st-del-chip d3">✓ 4K .pptx 就绪</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Living Micro-Demo Bento Grid (100% Pure Hover Interactions, Zero Buttons) -->
+    <section id="features" class="section">
+      <div class="sec-head reveal">
+        <div class="sec-kicker">Living Capabilities</div>
+        <h2 class="sec-h2">把 HTML 的表现力与 PPT 的顺手合二为一</h2>
+        <p class="sec-sub">无需点击任何按钮，只需将鼠标滑过每张卡片，即可直观感受底层能力。</p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Card 1 (Wide): Optical X-Ray Loupe (Pure Hover Track) -->
+        <article class="bento-card wide reveal">
+          <div class="bento-demo demo-xray" id="demo-xray">
+            <div class="demo-xray-visual">
+              <div class="dx-slide-mini">
+                <div class="dx-left">
+                  <div class="dx-kicker">DOMDECK · 16:9 NATIVE</div>
+                  <div class="dx-title">所见即得 · <em>像素精修</em></div>
+                  <div class="dx-pill">同源 DOM 零畸变渲染</div>
+                </div>
+                <div class="dx-right">
+                  <div class="dx-kpi"><b>100%</b><span>4K 一致</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="demo-xray-code" id="demo-xray-code">
+              <div class="dx-code-line"><i>01</i><span class="c-tag">&lt;section</span> <span class="c-attr">class</span>=<span class="c-val">"slide-16x9"</span><span class="c-tag">&gt;</span></div>
+              <div class="dx-code-line"><i>02</i>&nbsp;&nbsp;<span class="c-tag">&lt;h1</span> <span class="c-attr">style</span>=<span class="c-val">"filter:drop-shadow()"</span><span class="c-tag">&gt;</span>所见即得<span class="c-tag">&lt;/h1&gt;</span></div>
+              <div class="dx-code-line"><i>03</i>&nbsp;&nbsp;<span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"hero-pill"</span> <span class="c-attr">style</span>=<span class="c-val">"border-radius:99px"</span><span class="c-tag">&gt;</span></div>
+              <div class="dx-code-line"><i>04</i>&nbsp;&nbsp;<span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"kpi"</span><span class="c-tag">&gt;</span>100% 4K<span class="c-tag">&lt;/div&gt;</span></div>
+              <div class="dx-code-line"><i>05</i><span class="c-tag">&lt;/section&gt;</span></div>
+            </div>
+            <div class="xray-ring" id="xray-ring" aria-hidden="true">
+              <span class="xray-ring-tag">DOM X-RAY</span>
+            </div>
+          </div>
+          <h3>同源原生渲染 · 零 Canvas 失真</h3>
+          <p>直接以浏览器同源 DOM 呈现 1920×1080 画布，CSS 渐变、SVG 书法描边与本地字库在编辑态与导出态完全一致。</p>
+        </article>
+
+        <!-- Card 2 (Wide): 3D Isometric Layer Stack (Pure Hover Fan & Row Highlight, Zero Buttons) -->
+        <article class="bento-card wide reveal">
+          <div class="bento-demo demo-layers" id="demo-layers">
+            <div class="layer-stage-3d">
+              <div class="layer-stack-3d" id="demo-layer-stack">
+                <div class="ls-plane" data-layer="bg" data-rank="0">
+                  <div class="ls-bg-grid"></div>
+                  <span class="ls-lock-badge">LOCKED</span>
+                </div>
+                <div class="ls-plane" data-layer="card" data-rank="1">
+                  <div class="ls-card-wire"><i></i><i></i></div>
+                  <span class="ls-mini-tag">translate</span>
+                </div>
+                <div class="ls-plane" data-layer="title" data-rank="2">
+                  <div class="ls-title-wire"><span></span><i></i></div>
+                  <span class="ls-mini-tag">H1</span>
+                </div>
+              </div>
+            </div>
+            <div class="layer-mini-panel" id="layer-mini-panel">
+              <div class="lm-row" data-target="title">
+                <span class="lm-grip">⋮⋮</span>
+                <span class="lm-name">主标题图层</span>
+                <span class="lm-z">z:20</span>
+              </div>
+              <div class="lm-row" data-target="card">
+                <span class="lm-grip">⋮⋮</span>
+                <span class="lm-name">Flex 卡片</span>
+                <span class="lm-z">z:10</span>
+              </div>
+              <div class="lm-row is-locked" data-target="bg">
+                <span class="lm-grip">🔒</span>
+                <span class="lm-name">底层氛围图</span>
+                <span class="lm-z">z:0</span>
+              </div>
+            </div>
+          </div>
+          <h3>安全拖拽与自由图层调序</h3>
+          <p>Flex/Grid 卡片采用独立 CSS <code>translate</code> 正交偏移不炸版；图层面板支持从前到后拖拽排序与一键锁底图。</p>
+        </article>
+
+        <!-- Card 3: Hover-Scrub Vector Boolean Engine (Zero Buttons) -->
+        <article class="bento-card reveal">
+          <div class="bento-demo demo-bool" id="demo-bool">
+            <svg width="176" height="92" viewBox="0 0 176 92" id="demo-bool-svg">
+              <defs>
+                <linearGradient id="dbGrad" x1="20" y1="12" x2="150" y2="80" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2563EB"/>
+                  <stop offset="100%" stop-color="#60A5FA"/>
+                </linearGradient>
+                <clipPath id="dbClipA"><rect x="34" y="18" width="68" height="54" rx="14"/></clipPath>
+                <mask id="dbSubMask">
+                  <rect width="176" height="92" fill="#FFF"/>
+                  <circle cx="110" cy="45" r="28" fill="#000"/>
+                </mask>
+                <mask id="dbXorMask">
+                  <rect width="176" height="92" fill="#FFF"/>
+                  <circle cx="110" cy="45" r="28" fill="#000" clip-path="url(#dbClipA)"/>
+                </mask>
+              </defs>
+              <rect x="34" y="18" width="68" height="54" rx="14" fill="none" stroke="var(--text-muted)" stroke-opacity="0.38" stroke-dasharray="3 3"/>
+              <circle cx="110" cy="45" r="28" fill="none" stroke="var(--text-muted)" stroke-opacity="0.38" stroke-dasharray="3 3"/>
+              <g class="db-mode active" id="db-union" opacity="0.9">
+                <rect x="34" y="18" width="68" height="54" rx="14" fill="url(#dbGrad)"/>
+                <circle cx="110" cy="45" r="28" fill="url(#dbGrad)"/>
+              </g>
+              <g class="db-mode" id="db-intersect">
+                <circle cx="110" cy="45" r="28" fill="url(#dbGrad)" clip-path="url(#dbClipA)"/>
+              </g>
+              <g class="db-mode" id="db-subtract">
+                <rect x="34" y="18" width="68" height="54" rx="14" fill="url(#dbGrad)" mask="url(#dbSubMask)"/>
+              </g>
+              <g class="db-mode" id="db-xor">
+                <g mask="url(#dbXorMask)" opacity="0.9">
+                  <rect x="34" y="18" width="68" height="54" rx="14" fill="url(#dbGrad)"/>
+                  <circle cx="110" cy="45" r="28" fill="url(#dbGrad)"/>
+                </g>
+              </g>
+              <rect x="31" y="15" width="6" height="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+              <rect x="99" y="69" width="6" height="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+              <circle cx="138" cy="45" r="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+              <polygon points="48,14 52,18 48,22 44,18" fill="#FACC15" stroke="#713F12" stroke-width="1.2"/>
+            </svg>
+            <div class="bool-indicator-bar" id="bool-indicator-bar" aria-hidden="true">
+              <span class="bi-item active" data-bool="union">联合</span>
+              <span class="bi-item" data-bool="intersect">相交</span>
+              <span class="bi-item" data-bool="subtract">剪除</span>
+              <span class="bi-item" data-bool="xor">异或</span>
+            </div>
+          </div>
+          <h3>参数化形状与布尔运算</h3>
+          <p>13 种可调参数形状支持黄色菱形控点，内置联合、组合、拆分、相交、剪除 5 种矢量布尔运算。</p>
+        </article>
+
+        <!-- Card 4: Hover-Scrub Multi-Stop Gradient (Zero Buttons) -->
+        <article class="bento-card reveal">
+          <div class="bento-demo demo-grad" id="demo-grad">
+            <div class="dg-preview">
+              <span class="dg-base">局部</span>
+              <span class="dg-sel-box">
+                <span class="dg-word" id="dg-word" style="background-image:linear-gradient(90deg,#1D4ED8 0%,#38BDF8 52%,#F59E0B 100%);">多色渐变</span>
+              </span>
+            </div>
+            <div class="dg-track-wrap">
+              <div class="dg-track" id="dg-track" style="background:linear-gradient(90deg,#1D4ED8 0%,#38BDF8 52%,#F59E0B 100%);">
+                <span class="dg-stop" id="dg-s0" style="left:0%;background:#1D4ED8;"></span>
+                <span class="dg-stop" id="dg-s1" style="left:52%;background:#38BDF8;"></span>
+                <span class="dg-stop" id="dg-s2" style="left:100%;background:#F59E0B;"></span>
+              </div>
+            </div>
+            <div class="dg-live-meta" id="dg-live-meta">90° · 3-STOP · 海天琥珀</div>
+          </div>
+          <h3>局部多色与多色标渐变</h3>
+          <p>支持一句文字内框选任意字词单独改色或加多色渐变，并全量覆盖文字描边、SVG 阴影与高级样式直编。</p>
+        </article>
+
+        <!-- Card 5: Hover Laser Purification Gate (Zero Buttons) -->
+        <article class="bento-card reveal">
+          <div class="bento-demo demo-clean" id="demo-clean">
+            <div class="dc-dirty">
+              <span class="dc-chip">data-sf-id</span>
+              <span class="dc-chip">contenteditable</span>
+              <span class="dc-chip">data-sf-shape</span>
+            </div>
+            <div class="dc-gate-wrap">
+              <div class="dc-gate"></div>
+              <span class="dc-gate-tag">CLEAN</span>
+            </div>
+            <div class="dc-pure">
+              <div class="dc-file">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <div><b>slide.html</b><small>0 dirty</small></div>
+              </div>
+              <div class="dc-file is-4k">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <div><b>4K .pptx</b><small>3840×2160</small></div>
+              </div>
+            </div>
+          </div>
+          <h3>纯净回写与 4K 整图导出</h3>
+          <p>保存时自动留存 <code>.backup/</code> 原稿并彻底剥离临时属性；一键导出 3840×2160 4K PNG 与 <code>.pptx</code>。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Design Boundaries -->
+    <section id="boundaries" class="section">
+      <div class="sec-head reveal">
+        <div class="sec-kicker">Design Boundaries</div>
+        <h2 class="sec-h2">克制的设计边界，换来极致的稳定</h2>
+        <p class="sec-sub">清晰界定工具的职责范围，让每一次本地打开与保存都轻快可靠。</p>
+      </div>
+
+      <div class="boundary-grid">
+        <div class="boundary-box do reveal">
+          <h3>
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>我们专注做深的事</span>
+          </h3>
+          <ul class="boundary-list">
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span><strong>固定 1920×1080 大屏幻灯片</strong>：所有参考线、吸附与 4K 渲染严格面向标准 16:9 汇报比例。</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span><strong>本地文件夹直读写</strong>：以文件夹为单位，仅扫描一级 <code>.html</code>，新图片自动归入相对路径 <code>assets/</code>。</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span><strong>原稿安全与纯净回写</strong>：首次改写自动备份至 <code>.backup/</code>，删除页移入 <code>.trash/</code>，不引入私有黑盒格式。</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span><strong>零构建链本地离线运行</strong>：纯 Python 标准库与原生 ES6，答辩资料完全留在本地硬盘。</span></li>
+          </ul>
+        </div>
+
+        <div class="boundary-box dont reveal">
+          <h3>
+            <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>我们刻意不做的事</span>
+          </h3>
+          <ul class="boundary-list">
+            <li><svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg><span><strong>不做响应式手机端网页</strong>：避免断点复杂度干扰大屏静态视觉精度。</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg><span><strong>不递归扫描深层子目录</strong>：嵌套文件夹内的 <code>.html</code> 不计入项目页数，防止误读杂项文件。</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg><span><strong>不做云端账号强绑定</strong>：无需登录、无需联网上传，零隐私外泄风险。</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg><span><strong>不向原稿注入运行时框架</strong>：保存后的每页 HTML 在任意浏览器双击即可独立打开。</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="section" style="padding-top: 20px;">
+      <div class="cta-banner reveal">
+        <h2>开始精修你的下一套高分幻灯片</h2>
+        <p>进入项目中心，新建答辩起手项目或直接导入你的本地幻灯片文件夹。</p>
+        <a href="/projects" class="btn btn-primary btn-lg btn-magnetic"><span class="mag-inner">进入项目中心</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    DomDeck · 1920×1080 Native HTML Slide Visual Workbench
+  </footer>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

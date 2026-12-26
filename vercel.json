@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/web/landing.html" },
+    { "source": "/css/:path*", "destination": "/web/css/:path*" },
+    { "source": "/js/:path*", "destination": "/web/js/:path*" },
+    { "source": "/demo-slides/:path*", "destination": "/samples/domdeck-demo/:path*" }
+  ]
+}

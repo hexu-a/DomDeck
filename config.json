@@ -1,0 +1,15 @@
+{
+  "port": 8765,
+  "fonts_dir": "assets/fonts",
+  "last_deck_dir": "samples/domdeck-demo",
+  "recent_projects": [
+    {
+      "id": "p_e3ebe8235ed8",
+      "path": "samples/domdeck-demo",
+      "name": "DomDeck 官方示例",
+      "pinned": true,
+      "builtin": true,
+      "lastOpened": "2026-12-27T03:45:00Z"
+    }
+  ]
+}

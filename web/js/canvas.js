@@ -534,7 +534,7 @@ export class CanvasController {
     if (this.hasTextSelection()) this._repositionTextSelectionUI();
   }
 
-  loadSlide(slideName) {
+  loadSlide(slideName, opts = null) {
     return new Promise((resolve, reject) => {
       this.stopTextEdit();
       this.select(null);
@@ -543,16 +543,19 @@ export class CanvasController {
       this.slideRoot = null;
       this.hoverBox.classList.add('hidden');
 
-      const url = `/deck/${encodeURIComponent(slideName)}?t=${Date.now()}`;
+      const useSrcdoc = opts && typeof opts.srcdoc === 'string';
       this.iframe.onload = () => {
         try {
           this.doc = this.iframe.contentDocument;
           this.win = this.iframe.contentWindow;
+          if (opts?.reverseMap) {
+            this.doc.__sfReverseMap = opts.reverseMap;
+          }
           this.slideRoot = this.doc.querySelector('.slide') || this.doc.body;
           if (this.doc.head && !this.doc.head.querySelector('link[data-sf-injected="fonts"]')) {
             const link = this.doc.createElement('link');
             link.rel = 'stylesheet';
-            link.href = '/api/fonts/css';
+            link.href = new URL('/api/fonts/css', window.location.origin).href;
             link.setAttribute('data-sf-injected', 'fonts');
             this.doc.head.appendChild(link);
           }
@@ -565,7 +568,17 @@ export class CanvasController {
         }
       };
       this.iframe.onerror = () => reject(new Error('幻灯片加载失败'));
-      this.iframe.src = url;
+
+      if (useSrcdoc) {
+        // Strict sandbox: allow-same-origin ONLY (NO allow-scripts) for safe local HTML editing
+        this.iframe.setAttribute('sandbox', 'allow-same-origin');
+        this.iframe.removeAttribute('src');
+        this.iframe.srcdoc = opts.srcdoc;
+      } else {
+        this.iframe.removeAttribute('sandbox');
+        this.iframe.removeAttribute('srcdoc');
+        this.iframe.src = `/deck/${encodeURIComponent(slideName)}?t=${Date.now()}`;
+      }
     });
   }
 

@@ -2,6 +2,15 @@
 // Boolean Ops, Multi-Select Align/Distribute, Context Menus, Ctrl+D Duplicate, and 4K Export.
 
 import { api } from './api.js';
+import {
+  canUseFSA,
+  getLocalProject,
+  queryDirPermission,
+  requestDirPermission,
+  importLocalFolderFSA,
+  importLocalFolderFiles,
+  LocalDeckSession,
+} from './local_fs.js';
 import { serializeCleanHtml } from './serializer.js';
 import { LayerManager } from './layers.js';
 import { CanvasController } from './canvas.js';
@@ -20,10 +29,11 @@ const state = {
   activeSlide: '',
   switching: false,
   readonly: false,
+  localSession: null,
   dirtySlides: new Set(),
 };
 
-const READONLY_TIP = '当前为在线只读体验模式，所有编辑在浏览器内即时生效；本地运行 DomDeck 可解锁保存与 4K 导出';
+const READONLY_TIP = '当前正在浏览官方只读示例，点击左上角「打开文件夹」或返回项目中心即可导入/新建你自己的本地项目';
 
 let toastTimer = null;
 function showToast(msg, isError = false) {
@@ -479,7 +489,7 @@ const factory = new ElementFactory({
 });
 
 async function syncActiveDraftToServer() {
-  if (state.readonly) return;
+  if (state.readonly && !state.localSession) return;
   if (!state.activeSlide || !canvas.doc || !state.dirtySlides.has(state.activeSlide)) return;
   canvas.stopTextEdit();
   history.flush(canvas.slideRoot);
@@ -490,6 +500,14 @@ async function syncActiveDraftToServer() {
 
 async function handleSlideContextAction(action, slideObj, idx) {
   const targetName = slideObj.name;
+  if (action === 'export-png' && (state.readonly || state.localSession)) {
+    showToast('4K PNG 渲染需本机 Chromium 引擎，请按 Ctrl+S 保存纯净 HTML，或在本地运行 DomDeck 一键导出 4K');
+    return;
+  }
+  if (state.readonly && !state.localSession) {
+    showToast(READONLY_TIP);
+    return;
+  }
   try {
     if (action === 'new') {
       await syncActiveDraftToServer();
@@ -576,6 +594,9 @@ const thumbnails = new ThumbnailManager({
     state.slides = slides;
   },
   onBeforeReorder: async () => {
+    if (state.readonly && !state.localSession) {
+      throw new Error(READONLY_TIP);
+    }
     await syncActiveDraftToServer();
   },
   onContextAction: handleSlideContextAction,
@@ -597,7 +618,12 @@ async function openSlide(name) {
   try {
     document.getElementById('status-slide').textContent = `加载中: ${name}`;
     thumbnails.setActive(name);
-    await canvas.loadSlide(name);
+    if (state.localSession) {
+      const preview = await state.localSession.getSlidePreview(name);
+      await canvas.loadSlide(name, preview);
+    } else {
+      await canvas.loadSlide(name);
+    }
     state.activeSlide = name;
     document.getElementById('status-slide').textContent = name;
     dragResize.attachIframePointer(canvas.win);
@@ -636,7 +662,7 @@ async function openDeckPath(path) {
 }
 
 async function saveAllSlides() {
-  if (state.readonly) {
+  if (state.readonly && !state.localSession) {
     showToast(READONLY_TIP);
     return false;
   }
@@ -659,8 +685,12 @@ async function saveAllSlides() {
     }
     updateSaveIndicator();
 
-    const backupNote = res.backedUp?.length ? `（${res.backedUp.length} 页原稿已自动备份至 .backup/）` : '';
-    showToast(`已保存整套 PPT（共写入 ${savedList.length} 页）${backupNote}`);
+    if (res.mode === 'idb') {
+      showToast(res.downloaded ? `已保存并下载 ${res.downloaded}（零云端存储）` : '已保存至本机浏览器工作区');
+    } else {
+      const backupNote = res.backedUp?.length ? `（${res.backedUp.length} 页原稿已自动备份至 .backup/）` : '';
+      showToast(`已保存整套 PPT（共写入 ${savedList.length} 页）${backupNote}`);
+    }
     return true;
   } catch (err) {
     showToast(`保存失败: ${err.message}`, true);
@@ -684,11 +714,48 @@ function bindToolbar() {
   document.getElementById('btn-back-projects')?.addEventListener('click', navigateWithDraftSync('/projects'));
   document.getElementById('btn-back-home')?.addEventListener('click', navigateWithDraftSync('/'));
 
+  const localFolderInp = document.createElement('input');
+  localFolderInp.type = 'file';
+  localFolderInp.multiple = true;
+  localFolderInp.setAttribute('webkitdirectory', '');
+  localFolderInp.setAttribute('directory', '');
+  localFolderInp.style.display = 'none';
+  document.body.appendChild(localFolderInp);
+  localFolderInp.addEventListener('change', async () => {
+    const files = localFolderInp.files;
+    if (!files || !files.length) return;
+    try {
+      const meta = await importLocalFolderFiles(files);
+      window.location.href = `/editor?local=${encodeURIComponent(meta.id)}`;
+    } catch (err) {
+      showToast(err.message || '打开本地文件夹失败', true);
+    } finally {
+      localFolderInp.value = '';
+    }
+  });
+
   document.getElementById('btn-open-folder').addEventListener('click', async () => {
+    if (state.readonly || state.localSession) {
+      if (canUseFSA()) {
+        try {
+          const meta = await importLocalFolderFSA();
+          window.location.href = `/editor?local=${encodeURIComponent(meta.id)}`;
+        } catch (err) {
+          if (err?.name !== 'AbortError') showToast(err.message || '打开本地文件夹失败', true);
+        }
+      } else {
+        localFolderInp.click();
+      }
+      return;
+    }
     const res = await api.browse('folder');
     if (res.path) await openDeckPath(res.path);
   });
   document.getElementById('btn-open-file').addEventListener('click', async () => {
+    if (state.readonly || state.localSession) {
+      document.getElementById('btn-open-folder').click();
+      return;
+    }
     const res = await api.browse('file');
     if (res.path) await openDeckPath(res.path);
   });
@@ -696,6 +763,10 @@ function bindToolbar() {
   const pathBar = document.getElementById('path-bar');
   const pathInp = document.getElementById('path-input');
   document.getElementById('btn-path-toggle').addEventListener('click', () => {
+    if (state.readonly || state.localSession) {
+      document.getElementById('btn-open-folder').click();
+      return;
+    }
     pathBar.classList.toggle('hidden');
     if (!pathBar.classList.contains('hidden')) pathInp.focus();
   });
@@ -803,7 +874,10 @@ function bindToolbar() {
 
   // Export
   document.getElementById('btn-export-png').addEventListener('click', async () => {
-    if (state.readonly) { showToast(READONLY_TIP); return; }
+    if (state.readonly || state.localSession) {
+      showToast('4K PNG 渲染需本机 Chromium 引擎，请按 Ctrl+S 保存纯净 HTML，或在本地运行 DomDeck 一键导出 4K');
+      return;
+    }
     if (!state.activeSlide) return;
     try {
       await syncActiveDraftToServer();
@@ -815,7 +889,10 @@ function bindToolbar() {
     }
   });
   document.getElementById('btn-export-pptx').addEventListener('click', async () => {
-    if (state.readonly) { showToast(READONLY_TIP); return; }
+    if (state.readonly || state.localSession) {
+      showToast('4K PPTX 渲染需本机 Chromium 引擎，请按 Ctrl+S 保存纯净 HTML/ZIP，或在本地运行 DomDeck 一键导出 4K');
+      return;
+    }
     if (!state.slides.length) return;
     try {
       await syncActiveDraftToServer();
@@ -851,10 +928,13 @@ function bindToolbar() {
   });
 
   window.addEventListener('beforeunload', (e) => {
-    if (!bypassBeforeUnload && !state.readonly && state.dirtySlides.size > 0) {
+    if (!bypassBeforeUnload && (!state.readonly || state.localSession) && state.dirtySlides.size > 0) {
       e.preventDefault();
       e.returnValue = '';
     }
+  });
+  window.addEventListener('pagehide', () => {
+    state.localSession?.dispose();
   });
 
   // Global keyboard shortcuts
@@ -964,19 +1044,106 @@ function bindToolbar() {
   });
 }
 
+function showFsaPermissionOverlay(projectName, onGrant) {
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;';
+  ov.innerHTML = `
+    <div style="background:var(--panel-bg,#1e293b);color:var(--text,#f8fafc);border:1px solid var(--border,#334155);border-radius:14px;padding:28px 32px;max-width:400px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+      <div style="font-size:17px;font-weight:700;margin-bottom:8px;">需要重新授权本地文件夹</div>
+      <div class="fsa-desc" style="font-size:13px;opacity:0.78;line-height:1.6;margin-bottom:20px;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="btn-fsa-back" style="padding:8px 16px;border-radius:8px;border:1px solid var(--border,#475569);background:transparent;color:inherit;cursor:pointer;">返回项目中心</button>
+        <button id="btn-fsa-grant" style="padding:8px 18px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">授权并打开</button>
+      </div>
+    </div>
+  `;
+  ov.querySelector('.fsa-desc').textContent = `浏览器刷新后需您再次确认对本机文件夹「${projectName}」的读写权限（数据全程不上传云端）。`;
+  document.body.appendChild(ov);
+  ov.querySelector('#btn-fsa-back').addEventListener('click', () => { window.location.href = '/projects'; });
+  ov.querySelector('#btn-fsa-grant').addEventListener('click', async () => {
+    try {
+      const ok = await onGrant();
+      if (ok) ov.remove();
+    } catch (err) {
+      showToast(err?.message || '打开本机文件夹失败', true);
+    }
+  });
+}
+
+async function bootLocalWorkspace(localId) {
+  const meta = await getLocalProject(localId);
+  if (!meta) {
+    showToast('未找到该本机项目记录，请从项目中心重新导入', true);
+    return false;
+  }
+
+  const startSession = async () => {
+    const session = new LocalDeckSession(meta);
+    await session.init();
+    state.localSession = session;
+    api.setLocalDriver(session);
+    thumbnails.setSlideSrcdocProvider((slideName) => session.getSlidePreview(slideName));
+
+    state.deckDir = `${meta.name}（${meta.mode === 'fsa' ? '本机直写' : '本机存储'}）`;
+    state.slides = session.slides || [];
+    state.dirtySlides.clear();
+    for (const s of state.slides) {
+      if (s.dirty) state.dirtySlides.add(s.name);
+    }
+    updateSaveIndicator();
+    document.getElementById('status-deck').textContent = state.deckDir;
+    document.getElementById('path-input').value = meta.name;
+    thumbnails.setSlides(state.slides, state.slides[0]?.name || '');
+    if (state.slides.length) {
+      await openSlide(state.slides[0].name);
+    } else {
+      showToast('该项目一级目录下暂无 .html 文件，点击左侧「+ 新建空白页」即可开始');
+    }
+    return true;
+  };
+
+  if (meta.mode === 'fsa') {
+    const perm = await queryDirPermission(meta.dirHandle, 'readwrite');
+    if (perm !== 'granted') {
+      showFsaPermissionOverlay(meta.name, async () => {
+        const res = await requestDirPermission(meta.dirHandle, 'readwrite');
+        if (res !== 'granted') {
+          showToast('未授予读写权限，无法打开本机文件夹', true);
+          return false;
+        }
+        await startSession();
+        return true;
+      });
+      return true;
+    }
+  }
+
+  await startSession();
+  return true;
+}
+
 async function boot() {
   bindToolbar();
   try {
     const params = new URLSearchParams(window.location.search);
+    const localId = params.get('local');
     const reqProjId = params.get('project');
-    if (reqProjId) {
+
+    if (!localId && reqProjId) {
       try { await api.openProjectById(reqProjId); } catch {}
     }
+
     const cfg = await api.getConfig();
     state.readonly = Boolean(cfg.readonly);
     if (cfg.fontCatalog) {
       inspector.populateFontCatalog(cfg.fontCatalog);
     }
+
+    if (localId) {
+      const ok = await bootLocalWorkspace(localId);
+      if (ok) return;
+    }
+
     if (cfg.deckDir) {
       state.deckDir = cfg.deckDir;
       state.slides = cfg.slides || [];

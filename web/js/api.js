@@ -1,4 +1,5 @@
-// REST API client for DomDeck local Python backend
+// REST API client for DomDeck local Python backend,
+// with transparent client-side LocalDeckSession driver override for zero-cloud-storage mode.
 
 async function req(url, options = {}) {
   const res = await fetch(url, {
@@ -12,9 +13,17 @@ async function req(url, options = {}) {
   return data;
 }
 
+let _localDriver = null;
+
 export const api = {
+  setLocalDriver(driver) {
+    _localDriver = driver || null;
+  },
+  getLocalDriver() {
+    return _localDriver;
+  },
   getConfig: () => req('/api/config'),
-  getSlides: () => req('/api/slides'),
+  getSlides: () => (_localDriver ? _localDriver.getSlides() : req('/api/slides')),
   browse: (mode = 'folder') =>
     req('/api/browse', { method: 'POST', body: JSON.stringify({ mode }) }),
   openDeck: (path) =>
@@ -22,25 +31,45 @@ export const api = {
   openProjectById: (id) =>
     req('/api/projects/open', { method: 'POST', body: JSON.stringify({ id }) }),
   updateDraft: (name, html) =>
-    req('/api/drafts/update', { method: 'POST', body: JSON.stringify({ name, html }) }),
+    _localDriver
+      ? _localDriver.updateDraft(name, html)
+      : req('/api/drafts/update', { method: 'POST', body: JSON.stringify({ name, html }) }),
   discardDraft: (name) =>
-    req('/api/drafts/discard', { method: 'POST', body: JSON.stringify({ name }) }),
+    _localDriver
+      ? _localDriver.discardDraft(name)
+      : req('/api/drafts/discard', { method: 'POST', body: JSON.stringify({ name }) }),
   saveSlide: (name, html) =>
-    req('/api/slides/save', { method: 'POST', body: JSON.stringify({ name, html }) }),
+    _localDriver
+      ? _localDriver.saveAll({ [name]: html })
+      : req('/api/slides/save', { method: 'POST', body: JSON.stringify({ name, html }) }),
   saveAll: (drafts = {}) =>
-    req('/api/slides/save-all', { method: 'POST', body: JSON.stringify({ drafts }) }),
+    _localDriver
+      ? _localDriver.saveAll(drafts)
+      : req('/api/slides/save-all', { method: 'POST', body: JSON.stringify({ drafts }) }),
   uploadAsset: (filename, dataUrl) =>
-    req('/api/upload-asset', { method: 'POST', body: JSON.stringify({ filename, dataUrl }) }),
+    _localDriver
+      ? _localDriver.uploadAsset(filename, dataUrl)
+      : req('/api/upload-asset', { method: 'POST', body: JSON.stringify({ filename, dataUrl }) }),
   createSlide: (afterName = '', title = '新建幻灯片') =>
-    req('/api/slides/create', { method: 'POST', body: JSON.stringify({ afterName, title }) }),
+    _localDriver
+      ? _localDriver.createSlide(afterName, title)
+      : req('/api/slides/create', { method: 'POST', body: JSON.stringify({ afterName, title }) }),
   renameSlide: (oldName, newName) =>
-    req('/api/slides/rename', { method: 'POST', body: JSON.stringify({ oldName, newName }) }),
+    _localDriver
+      ? _localDriver.renameSlide(oldName, newName)
+      : req('/api/slides/rename', { method: 'POST', body: JSON.stringify({ oldName, newName }) }),
   deleteSlide: (name) =>
-    req('/api/slides/delete', { method: 'POST', body: JSON.stringify({ name }) }),
+    _localDriver
+      ? _localDriver.deleteSlide(name)
+      : req('/api/slides/delete', { method: 'POST', body: JSON.stringify({ name }) }),
   reorderSlides: (order) =>
-    req('/api/slides/reorder', { method: 'POST', body: JSON.stringify({ order }) }),
+    _localDriver
+      ? _localDriver.reorderSlides(order)
+      : req('/api/slides/reorder', { method: 'POST', body: JSON.stringify({ order }) }),
   duplicateSlide: (name) =>
-    req('/api/slides/duplicate', { method: 'POST', body: JSON.stringify({ name }) }),
+    _localDriver
+      ? _localDriver.duplicateSlide(name)
+      : req('/api/slides/duplicate', { method: 'POST', body: JSON.stringify({ name }) }),
   exportPng: (name) =>
     req('/api/export/png', { method: 'POST', body: JSON.stringify({ name }) }),
   exportPptx: () =>

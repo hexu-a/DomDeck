@@ -1305,7 +1305,9 @@ export class InspectorController {
           r.readAsDataURL(file);
         });
         const uploaded = await api.uploadAsset(file.name, dataUrl);
-        this.el.setAttribute('src', uploaded.relPath);
+        this.el.setAttribute('src', uploaded.previewUrl || uploaded.relPath);
+        if (uploaded.previewUrl) this.el.setAttribute('data-sf-orig-src', uploaded.relPath);
+        else this.el.removeAttribute('data-sf-orig-src');
         this.showToast(`图片已存入 ${uploaded.relPath} 并替换`);
         mutate('image');
       } catch (err) {

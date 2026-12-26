@@ -85,7 +85,8 @@ export class ElementFactory {
       const { x, y } = this._nextOffset();
 
       const img = doc.createElement('img');
-      img.setAttribute('src', uploaded.relPath);
+      img.setAttribute('src', uploaded.previewUrl || uploaded.relPath);
+      if (uploaded.previewUrl) img.setAttribute('data-sf-orig-src', uploaded.relPath);
       img.setAttribute('alt', file.name);
       img.style.cssText = [
         'position: absolute',

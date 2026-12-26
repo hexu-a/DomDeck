@@ -12,21 +12,27 @@ function escHtml(str) {
 }
 
 export class ThumbnailManager {
-  constructor({ onSelectSlide, onSlidesUpdated, onContextAction, onBeforeReorder, showToast }) {
+  constructor({ onSelectSlide, onSlidesUpdated, onContextAction, onBeforeReorder, showToast, getSlideSrcdoc = null }) {
     this.onSelectSlide = onSelectSlide;
     this.onSlidesUpdated = onSlidesUpdated;
     this.onContextAction = onContextAction;
     this.onBeforeReorder = onBeforeReorder;
     this.showToast = showToast;
+    this.getSlideSrcdoc = getSlideSrcdoc;
     this.listEl = document.getElementById('slide-list');
     this.countEl = document.getElementById('slide-count');
     this.slides = [];
     this.activeSlide = '';
     this._dragSrcName = null;
     this._ctxMenu = null;
+    this._io = null;
 
     this._initResizeObserver();
     this._initContextMenu();
+  }
+
+  setSlideSrcdocProvider(fn) {
+    this.getSlideSrcdoc = fn || null;
   }
 
   _initResizeObserver() {
@@ -125,10 +131,20 @@ export class ThumbnailManager {
     });
   }
 
-  refreshThumbnail(slideName) {
+  async refreshThumbnail(slideName) {
     const card = this.listEl.querySelector(`.slide-card[data-name="${CSS.escape(slideName)}"]`);
     const frame = card?.querySelector('iframe');
-    if (frame) {
+    if (!frame) return;
+    if (this.getSlideSrcdoc) {
+      try {
+        const preview = await this.getSlideSrcdoc(slideName);
+        if (preview?.srcdoc) {
+          frame.setAttribute('sandbox', 'allow-same-origin');
+          frame.srcdoc = preview.srcdoc;
+          frame.dataset.loaded = '1';
+        }
+      } catch {}
+    } else {
       frame.src = `/deck/${encodeURIComponent(slideName)}?t=${Date.now()}`;
     }
   }
@@ -181,10 +197,30 @@ export class ThumbnailManager {
   renderAll() {
     this.countEl.textContent = String(this.slides.length);
     this.listEl.innerHTML = '';
+    if (this._io) {
+      this._io.disconnect();
+      this._io = null;
+    }
 
     if (!this.slides.length) {
       this.listEl.innerHTML = '<div class="empty-hint">当前目录无 .html 幻灯片</div>';
       return;
+    }
+
+    const useLocal = Boolean(this.getSlideSrcdoc);
+    if (useLocal && typeof IntersectionObserver !== 'undefined') {
+      this._io = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const card = entry.target;
+          const frame = card.querySelector('iframe');
+          if (frame && !frame.dataset.loaded) {
+            frame.dataset.loaded = '1';
+            this.refreshThumbnail(card.dataset.name);
+          }
+          this._io?.unobserve(card);
+        }
+      }, { root: this.listEl, rootMargin: '200px' });
     }
 
     const frag = document.createDocumentFragment();
@@ -196,9 +232,12 @@ export class ThumbnailManager {
 
       const safeTitle = escHtml(s.title || s.name);
       const safeName = escHtml(s.name);
+      const iframeHtml = useLocal
+        ? '<iframe sandbox="allow-same-origin" tabindex="-1"></iframe>'
+        : `<iframe src="/deck/${encodeURIComponent(s.name)}" loading="lazy" tabindex="-1"></iframe>`;
       card.innerHTML = `
         <div class="thumb-box">
-          <iframe src="/deck/${encodeURIComponent(s.name)}" loading="lazy" tabindex="-1"></iframe>
+          ${iframeHtml}
         </div>
         <div class="thumb-meta">
           <span class="thumb-idx">${String(idx + 1).padStart(2, '0')}</span>
@@ -264,6 +303,12 @@ export class ThumbnailManager {
     });
 
     this.listEl.appendChild(frag);
+    if (useLocal) {
+      this.listEl.querySelectorAll('.slide-card').forEach((card) => {
+        if (this._io) this._io.observe(card);
+        else this.refreshThumbnail(card.dataset.name);
+      });
+    }
     requestAnimationFrame(() => this._updateThumbScale());
   }
 }

@@ -19,8 +19,11 @@ const state = {
   slides: [],
   activeSlide: '',
   switching: false,
+  readonly: false,
   dirtySlides: new Set(),
 };
+
+const READONLY_TIP = '当前为在线只读体验模式，所有编辑在浏览器内即时生效；本地运行 DomDeck 可解锁保存与 4K 导出';
 
 let toastTimer = null;
 function showToast(msg, isError = false) {
@@ -476,6 +479,7 @@ const factory = new ElementFactory({
 });
 
 async function syncActiveDraftToServer() {
+  if (state.readonly) return;
   if (!state.activeSlide || !canvas.doc || !state.dirtySlides.has(state.activeSlide)) return;
   canvas.stopTextEdit();
   history.flush(canvas.slideRoot);
@@ -632,6 +636,10 @@ async function openDeckPath(path) {
 }
 
 async function saveAllSlides() {
+  if (state.readonly) {
+    showToast(READONLY_TIP);
+    return false;
+  }
   if (state.switching || !state.activeSlide || !canvas.doc) return false;
   try {
     canvas.stopTextEdit();
@@ -795,6 +803,7 @@ function bindToolbar() {
 
   // Export
   document.getElementById('btn-export-png').addEventListener('click', async () => {
+    if (state.readonly) { showToast(READONLY_TIP); return; }
     if (!state.activeSlide) return;
     try {
       await syncActiveDraftToServer();
@@ -806,6 +815,7 @@ function bindToolbar() {
     }
   });
   document.getElementById('btn-export-pptx').addEventListener('click', async () => {
+    if (state.readonly) { showToast(READONLY_TIP); return; }
     if (!state.slides.length) return;
     try {
       await syncActiveDraftToServer();
@@ -841,7 +851,7 @@ function bindToolbar() {
   });
 
   window.addEventListener('beforeunload', (e) => {
-    if (!bypassBeforeUnload && state.dirtySlides.size > 0) {
+    if (!bypassBeforeUnload && !state.readonly && state.dirtySlides.size > 0) {
       e.preventDefault();
       e.returnValue = '';
     }
@@ -963,6 +973,7 @@ async function boot() {
       try { await api.openProjectById(reqProjId); } catch {}
     }
     const cfg = await api.getConfig();
+    state.readonly = Boolean(cfg.readonly);
     if (cfg.fontCatalog) {
       inspector.populateFontCatalog(cfg.fontCatalog);
     }

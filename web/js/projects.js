@@ -48,10 +48,13 @@ function showToast(msg, isError = false) {
 const state = {
   projects: [],
   defaultParentDir: '',
+  readonly: false,
   filter: 'all',
   search: '',
   selectedTpl: 'competition_3',
 };
+
+const READONLY_TIP = '当前为在线只读体验模式，可直接点击示例项目进入编辑器试玩；本地运行 DomDeck 可新建或导入本地文件夹';
 
 const gridEl = document.getElementById('proj-grid');
 const cardMenuEl = document.getElementById('card-menu');
@@ -197,10 +200,11 @@ async function loadProjects() {
     const data = await req('/api/projects');
     state.projects = data.projects || [];
     state.defaultParentDir = data.defaultParentDir || '';
+    state.readonly = Boolean(data.readonly);
 
-    // Only surface font warning banner if fonts directory is actually broken/missing
+    // Only surface font warning banner if fonts directory is actually broken/missing (hide in online readonly demo)
     const fs = data.fontsStatus || {};
-    document.getElementById('fonts-warn').classList.toggle('hidden', !!fs.ready);
+    document.getElementById('fonts-warn').classList.toggle('hidden', state.readonly || !!fs.ready);
 
     const parentInp = document.getElementById('new-parent-dir');
     if (parentInp && !parentInp.value && state.defaultParentDir) {
@@ -364,6 +368,7 @@ function bindEvents() {
   const impModal = document.getElementById('modal-import');
   const impInput = document.getElementById('inp-import-path');
   const openImport = () => {
+    if (state.readonly) { showToast(READONLY_TIP); return; }
     impModal.classList.remove('hidden');
     impInput.focus();
   };
@@ -393,6 +398,7 @@ function bindEvents() {
   // New Project Modal
   const newModal = document.getElementById('modal-new');
   const openNew = () => {
+    if (state.readonly) { showToast(READONLY_TIP); return; }
     if (state.defaultParentDir && !document.getElementById('new-parent-dir').value) {
       document.getElementById('new-parent-dir').value = state.defaultParentDir;
     }

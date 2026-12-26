@@ -1,0 +1,23 @@
+[Unit]
+Description=DomDeck 1920x1080 HTML PPT Visual Editor (Read-Only Cloud Sandbox)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/domdeck
+Environment=DOMDECK_READONLY=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOST=127.0.0.1
+Environment=PORT=8765
+ExecStart=/usr/bin/python3 /opt/domdeck/server.py --host 127.0.0.1 --port 8765 --readonly
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

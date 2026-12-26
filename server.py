@@ -51,6 +51,10 @@ def now_iso() -> str:
 
 BUILTIN_DEMO_DIR = BASE_DIR / "samples" / "domdeck-demo"
 BUILTIN_FONTS_DIR = BASE_DIR / "assets" / "fonts"
+MAX_JSON_BODY_BYTES = 15 * 1024 * 1024  # 15 MB
+ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+READONLY_MODE = os.environ.get("DOMDECK_READONLY", "").strip().lower() in ("1", "true", "yes", "on")
+READONLY_MSG = "当前为在线只读体验模式，不支持修改服务器文件。如需保存与 4K 导出，请在本地运行 DomDeck。"
 
 
 def resolve_cfg_path(raw: str) -> Path | None:
@@ -500,6 +504,9 @@ class DomDeckHandler(BaseHTTPRequestHandler):
 
     def _read_json_body(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
+        if length < 0 or length > MAX_JSON_BODY_BYTES:
+            self.close_connection = True
+            raise ValueError("PAYLOAD_TOO_LARGE")
         raw = self.rfile.read(length) if length > 0 else b"{}"
         return json.loads(raw.decode("utf-8"))
 
@@ -518,6 +525,35 @@ class DomDeckHandler(BaseHTTPRequestHandler):
 
         # 1. API routes
         if path == "/api/projects":
+            if READONLY_MODE:
+                demo_dir = BUILTIN_DEMO_DIR.resolve()
+                demo_pid = make_project_id(demo_dir)
+                info = inspect_project_dir(demo_dir)
+                cover = info["coverSlide"]
+                enriched = [
+                    {
+                        "id": demo_pid,
+                        "name": "DomDeck 官方示例",
+                        "path": "samples/domdeck-demo",
+                        "pinned": True,
+                        "builtin": True,
+                        "lastOpened": now_iso(),
+                        "isActive": True,
+                        "coverThumbUrl": f"/project-thumb/{demo_pid}/{urllib.parse.quote(cover)}" if cover else "",
+                        **info,
+                    }
+                ]
+                self._send_json(
+                    {
+                        "projects": enriched,
+                        "activeProjectId": demo_pid,
+                        "defaultParentDir": "",
+                        "readonly": True,
+                        "fontsStatus": {**get_fonts_status(), "path": ""},
+                    }
+                )
+                return
+
             active_id = make_project_id(STATE.deck_dir) if STATE.deck_dir else ""
             with STATE.config_lock:
                 raw_list = [dict(p) for p in STATE.config.get("recent_projects", [])]
@@ -551,6 +587,7 @@ class DomDeckHandler(BaseHTTPRequestHandler):
                     "projects": enriched,
                     "activeProjectId": active_id,
                     "defaultParentDir": default_parent,
+                    "readonly": False,
                     "fontsStatus": get_fonts_status(),
                 }
             )
@@ -565,11 +602,13 @@ class DomDeckHandler(BaseHTTPRequestHandler):
                         catalog = json.loads(cat_file.read_text(encoding="utf-8"))
                     except Exception:
                         pass
-            slides = list_deck_slides(STATE.deck_dir) if STATE.deck_dir else []
+            active_dir = BUILTIN_DEMO_DIR.resolve() if READONLY_MODE else STATE.deck_dir
+            slides = list_deck_slides(active_dir) if active_dir else []
             self._send_json(
                 {
-                    "deckDir": str(STATE.deck_dir) if STATE.deck_dir else "",
-                    "fontsDir": str(STATE.fonts_dir) if STATE.fonts_dir else "",
+                    "deckDir": ("samples/domdeck-demo" if READONLY_MODE else (str(active_dir) if active_dir else "")),
+                    "fontsDir": ("" if READONLY_MODE else (str(STATE.fonts_dir) if STATE.fonts_dir else "")),
+                    "readonly": READONLY_MODE,
                     "slides": slides,
                     "fontCatalog": catalog,
                 }
@@ -577,11 +616,16 @@ class DomDeckHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/slides":
-            if not STATE.deck_dir:
+            active_dir = BUILTIN_DEMO_DIR.resolve() if READONLY_MODE else STATE.deck_dir
+            if not active_dir:
                 self._send_json({"deckDir": "", "slides": []})
                 return
             self._send_json(
-                {"deckDir": str(STATE.deck_dir), "slides": list_deck_slides(STATE.deck_dir)}
+                {
+                    "deckDir": "samples/domdeck-demo" if READONLY_MODE else str(active_dir),
+                    "readonly": READONLY_MODE,
+                    "slides": list_deck_slides(active_dir),
+                }
             )
             return
 
@@ -631,24 +675,30 @@ class DomDeckHandler(BaseHTTPRequestHandler):
 
         # 3. Active slide deck static files (/deck/<relpath>)
         if path.startswith("/deck/"):
-            if not STATE.deck_dir:
+            active_dir = BUILTIN_DEMO_DIR.resolve() if READONLY_MODE else STATE.deck_dir
+            if not active_dir:
                 self.send_error(HTTPStatus.NOT_FOUND, "No deck opened")
                 return
             rel = path[len("/deck/"):]
+            parts = [pt for pt in rel.replace("\\", "/").split("/") if pt]
+            if not parts or any(pt.startswith(".") for pt in parts):
+                self.send_error(HTTPStatus.FORBIDDEN, "Access denied")
+                return
             # Serve in-memory unsaved draft first so deck-level editing & thumbnails stay 100% live
             # while keeping URL=/deck/<name> (preserving relative assets/ and SVG url(#id) refs!)
-            with STATE.drafts_lock:
-                draft_html = STATE.drafts.get(rel)
-            if draft_html is not None:
-                data = draft_html.encode("utf-8")
-                self.send_response(HTTPStatus.OK)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(data)))
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(data)
-                return
-            target = safe_subpath(STATE.deck_dir, rel)
+            if not READONLY_MODE:
+                with STATE.drafts_lock:
+                    draft_html = STATE.drafts.get(rel)
+                if draft_html is not None:
+                    data = draft_html.encode("utf-8")
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+            target = safe_subpath(active_dir, rel)
             if target and target.is_file():
                 is_font = target.suffix.lower() in (".ttf", ".otf", ".woff", ".woff2")
                 self._send_file(target, cache=is_font)
@@ -664,6 +714,10 @@ class DomDeckHandler(BaseHTTPRequestHandler):
         # 3.4 Official Demo Slides Route (/demo-slides/<relpath>) for Landing Page live interactive iframes
         if path.startswith("/demo-slides/"):
             rel = path[len("/demo-slides/"):]
+            parts = [pt for pt in rel.replace("\\", "/").split("/") if pt]
+            if not parts or any(pt.startswith(".") for pt in parts):
+                self.send_error(HTTPStatus.FORBIDDEN, "Access denied")
+                return
             demo_root = BASE_DIR / "samples" / "domdeck-demo"
             target = safe_subpath(demo_root, rel)
             if target and target.is_file():
@@ -698,11 +752,18 @@ class DomDeckHandler(BaseHTTPRequestHandler):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Invalid project thumbnail path")
                 return
             pid, rel = rest.split("/", 1)
-            rec = STATE.find_project_by_id(pid)
-            if not rec:
-                self.send_error(HTTPStatus.NOT_FOUND, "Project not registered")
-                return
-            proj_root = Path(rec["path"]).resolve()
+            if READONLY_MODE:
+                demo_dir = BUILTIN_DEMO_DIR.resolve()
+                if pid != make_project_id(demo_dir):
+                    self.send_error(HTTPStatus.NOT_FOUND, "Project not registered")
+                    return
+                proj_root = demo_dir
+            else:
+                rec = STATE.find_project_by_id(pid)
+                if not rec:
+                    self.send_error(HTTPStatus.NOT_FOUND, "Project not registered")
+                    return
+                proj_root = Path(rec["path"]).resolve()
             # Block hidden files/dirs (.backup, .trash, .slide_order.json)
             parts = [pt for pt in rel.replace("\\", "/").split("/") if pt]
             if not parts or any(pt.startswith(".") for pt in parts):
@@ -744,7 +805,24 @@ class DomDeckHandler(BaseHTTPRequestHandler):
         path = urllib.parse.unquote(parsed.path)
 
         try:
+            if READONLY_MODE:
+                if path == "/api/projects/open":
+                    demo_dir = BUILTIN_DEMO_DIR.resolve()
+                    demo_pid = make_project_id(demo_dir)
+                    self._send_json({"ok": True, "readonly": True, "project": {"id": demo_pid, "name": "DomDeck 官方示例", "path": "samples/domdeck-demo"}})
+                    return
+                if path in ("/api/drafts/update", "/api/drafts/discard"):
+                    self.close_connection = True
+                    self._send_json({"ok": True, "readonly": True, "dirtySlides": []})
+                    return
+                self.close_connection = True
+                self._send_json({"error": READONLY_MSG, "readonly": True}, 403)
+                return
+
             if path == "/api/browse":
+                if sys.platform != "win32":
+                    self._send_json({"error": "当前服务器环境不支持弹窗浏览本地目录", "unsupported": True}, 501)
+                    return
                 body = self._read_json_body()
                 mode = body.get("mode", "folder")
                 selected = pick_windows_dialog(mode)
@@ -928,6 +1006,9 @@ class DomDeckHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/projects/reveal":
+                if sys.platform != "win32":
+                    self._send_json({"error": "当前服务器环境不支持打开系统资源管理器", "unsupported": True}, 501)
+                    return
                 body = self._read_json_body()
                 pid = (body.get("id") or "").strip()
                 sub = (body.get("sub") or "").strip()
@@ -1095,7 +1176,10 @@ class DomDeckHandler(BaseHTTPRequestHandler):
                 if not safe_name:
                     safe_name = "image.png"
                 stem = Path(safe_name).stem
-                suffix = Path(safe_name).suffix or ".png"
+                suffix = (Path(safe_name).suffix or ".png").lower()
+                if suffix not in ALLOWED_IMAGE_EXTS:
+                    self._send_json({"error": f"不支持的图片格式 {suffix}，仅支持 PNG/JPG/WebP/GIF"}, 400)
+                    return
                 dest = assets_dir / f"{stem}{suffix}"
                 idx = 1
                 while dest.exists():
@@ -1324,18 +1408,29 @@ class DomDeckHandler(BaseHTTPRequestHandler):
                 return
 
             self._send_json({"error": f"Unknown API endpoint: {path}"}, 404)
+        except ValueError as e:
+            if str(e) == "PAYLOAD_TOO_LARGE":
+                self._send_json({"error": "请求体积超出 15MB 限制"}, 413)
+            else:
+                self._send_json({"error": str(e)}, 400)
         except Exception as e:
             self._send_json({"error": str(e)}, 500)
 
 
 def main():
+    global READONLY_MODE
     parser = argparse.ArgumentParser(description="DomDeck HTML PPT Editor Server")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", STATE.config.get("port", 8765))))
     parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
+    parser.add_argument("--readonly", action="store_true", default=READONLY_MODE, help="Run in public read-only demo sandbox mode")
     args = parser.parse_args()
+    READONLY_MODE = bool(args.readonly)
+    if READONLY_MODE and BUILTIN_DEMO_DIR.is_dir():
+        STATE.deck_dir = BUILTIN_DEMO_DIR.resolve()
 
     server = ThreadingHTTPServer((args.host, args.port), DomDeckHandler)
-    print(f"DomDeck Editor running at http://{args.host}:{args.port}/")
+    mode_tag = " [READ-ONLY SANDBOX]" if READONLY_MODE else ""
+    print(f"DomDeck Editor{mode_tag} running at http://{args.host}:{args.port}/")
     if STATE.deck_dir:
         print(f"Active deck: {STATE.deck_dir}")
     if STATE.fonts_dir:

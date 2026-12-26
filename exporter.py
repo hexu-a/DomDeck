@@ -5,6 +5,7 @@ Zero third-party dependencies: uses local Chrome/Edge headless + Python stdlib z
 """
 
 import os
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -24,6 +25,13 @@ _EXPORT_LOCK = threading.Lock()
 
 
 def find_chromium_browser() -> Path | None:
+    env_bin = os.environ.get("CHROME_BIN", "").strip()
+    if env_bin and Path(env_bin).is_file():
+        return Path(env_bin)
+    for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "microsoft-edge"):
+        found = shutil.which(name)
+        if found:
+            return Path(found)
     candidates = [
         Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Google/Chrome/Application/chrome.exe",
         Path(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)")) / "Google/Chrome/Application/chrome.exe",
@@ -52,6 +60,7 @@ def render_slide_to_4k_png(slide_name: str, port: int, out_png: Path, url_prefix
             str(browser),
             "--headless=new",
             "--disable-gpu",
+            "--disable-dev-shm-usage",
             "--hide-scrollbars",
             "--no-sandbox",
             "--disable-extensions",
